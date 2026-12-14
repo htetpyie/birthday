@@ -1,12 +1,10 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Music, Upload, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import type { StoryTexts } from '../types/story';
 
 interface LockScreenProps {
   texts: StoryTexts;
-  customSongName: string | null;
-  onUploadMp3: (file: File) => void;
   onUnlock: () => void;
 }
 
@@ -14,12 +12,7 @@ const HOLD_DURATION_MS = 1500;
 const RING_RADIUS = 56;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-export const LockScreen: React.FC<LockScreenProps> = ({
-  texts,
-  customSongName,
-  onUploadMp3,
-  onUnlock,
-}) => {
+export const LockScreen: React.FC<LockScreenProps> = ({ texts, onUnlock }) => {
   const [holding, setHolding] = useState(false);
   const [progress, setProgress] = useState(0);
   const [unlocked, setUnlocked] = useState(false);
@@ -28,7 +21,6 @@ export const LockScreen: React.FC<LockScreenProps> = ({
   const rafRef = useRef<number | null>(null);
   const startTimeRef = useRef<number>(0);
   const hapticIntervalRef = useRef<number | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const triggerHeartbeatVibrate = useCallback(() => {
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -112,45 +104,50 @@ export const LockScreen: React.FC<LockScreenProps> = ({
 
   return (
     <motion.div
-      className="relative z-20 flex h-full w-full flex-col items-center justify-between px-6 py-10 text-center"
+      className="relative z-20 flex h-full w-full flex-col items-center justify-between px-5 pt-7 pb-6 text-center"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.06 }}
       transition={{ duration: 0.7 }}
     >
-      {/* Top royal emblem & date */}
+      {/* Top royal emblem & date (kept compact so faces below stay crystal-clear) */}
       <motion.div
-        className="mt-4 flex flex-col items-center gap-3"
+        className="flex flex-col items-center gap-1.5"
         initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.15, duration: 0.7 }}
       >
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#f5d076]/35 bg-[#140307]/70 px-4 py-1.5 backdrop-blur-md">
-          <Sparkles className="h-3.5 w-3.5 text-[#f5d076]" />
-          <span className="font-cinzel text-xs tracking-[0.28em] text-[#f5d076]">
-            12 JANUARY
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#f5d076]/40 bg-[#140307]/65 px-3.5 py-1 backdrop-blur-md">
+          <Sparkles className="h-3 w-3 text-[#f5d076]" />
+          <span className="font-cinzel text-[11px] tracking-[0.28em] text-[#f5d076]">
+            {texts.date}
           </span>
-          <Sparkles className="h-3.5 w-3.5 text-[#f5d076]" />
+          <Sparkles className="h-3 w-3 text-[#f5d076]" />
         </div>
 
         <h1
-          className="font-myanmar-serif text-gold-shimmer mt-2 text-2xl font-bold leading-relaxed sm:text-[26px]"
+          className="font-myanmar-serif text-gold-shimmer mt-1 text-xl font-bold leading-relaxed sm:text-[23px]"
           style={{
-            filter: 'drop-shadow(0 2px 16px rgba(245, 208, 118, 0.35))',
+            filter: 'drop-shadow(0 2px 14px rgba(20, 3, 7, 0.95))',
           }}
         >
           {texts.lockTitle}
         </h1>
 
-        <p className="font-cinzel text-xs tracking-[0.22em] text-[#f5d076]/90">
-          • 12 JANUARY •
+        <p
+          className="font-padauk text-xs text-[#fff8f0]/90"
+          style={{ textShadow: '0 1px 10px rgba(20, 3, 7, 0.95)' }}
+        >
+          {texts.lockSubtitle}
         </p>
-
-        <p className="font-padauk text-sm text-[#fff8f0]/80">{texts.lockSubtitle}</p>
       </motion.div>
 
-      {/* Center tactile heartbeat thumbprint ring */}
-      <div className="relative flex flex-col items-center justify-center">
+      {/* Open middle zone — keeps the couple's faces completely unobstructed */}
+      <div className="flex-1" />
+
+      {/* Lower-third tactile heartbeat thumbprint ring + MP3 button */}
+      <div className="flex flex-col items-center gap-3">
+        <div className="relative flex flex-col items-center justify-center">
         {/* Expanding golden shockwaves */}
         <AnimatePresence>
           {shockwaves.map((id) => (
@@ -195,7 +192,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({
           onContextMenu={(e) => e.preventDefault()}
           whileTap={{ scale: 0.95 }}
           aria-label="Press and hold for 1.5 seconds to unlock"
-          className="relative flex h-36 w-36 cursor-pointer items-center justify-center rounded-full focus:outline-none touch-none"
+          className="relative flex h-28 w-28 cursor-pointer items-center justify-center rounded-full focus:outline-none touch-none"
         >
           {/* SVG radial hold progress ring */}
           <svg
@@ -291,44 +288,17 @@ export const LockScreen: React.FC<LockScreenProps> = ({
           </motion.div>
         </motion.button>
 
-        <p className="font-padauk mt-5 max-w-[260px] text-sm leading-relaxed text-[#fff8f0]/90">
+        <p
+          className="font-padauk mt-2.5 max-w-[270px] text-xs leading-relaxed text-[#fff8f0]/95"
+          style={{ textShadow: '0 1px 10px rgba(20, 3, 7, 0.95)' }}
+        >
           {unlocked
-            ? 'အချစ်တံခါးလေး ပွင့်သွားပါပြီ ❤️'
+            ? texts.lockUnlocked
             : holding
-              ? `နှလုံးခုန်သံ နားထောင်နေပါတယ်... ${Math.round(progress * 100)}%`
+              ? `${texts.lockHolding} ${Math.round(progress * 100)}%`
               : texts.lockHint}
         </p>
-      </div>
-
-      {/* Optional Custom MP3 Upload Footer */}
-      <div className="flex flex-col items-center gap-2 pb-2">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="audio/mp3,audio/mpeg,audio/*"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) onUploadMp3(file);
-          }}
-        />
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          className="velvet-glass inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs text-[#f5d076] transition hover:border-[#f5d076]/60 active:scale-95"
-        >
-          {customSongName ? (
-            <>
-              <Music className="h-3.5 w-3.5 text-[#e11d48]" />
-              <span className="max-w-[200px] truncate font-padauk">{customSongName}</span>
-            </>
-          ) : (
-            <>
-              <Upload className="h-3.5 w-3.5" />
-              <span className="font-padauk">ကိုယ်ပိုင်သီချင်း (MP3) ထည့်ရန် (Optional)</span>
-            </>
-          )}
-        </button>
+        </div>
       </div>
     </motion.div>
   );

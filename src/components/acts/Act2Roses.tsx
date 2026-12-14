@@ -5,9 +5,11 @@ import { Heart } from 'lucide-react';
 import type { StoryTexts } from '../../types/story';
 import { audioEngine } from '../../utils/audioEngine';
 import { AnimeSubtitle } from '../AnimeSubtitle';
+import { AnimeHeading } from '../AnimeHeading';
 
 interface Act2RosesProps {
   texts: StoryTexts;
+  onComplete: () => void;
   onUserInteract?: () => void;
 }
 
@@ -61,7 +63,11 @@ const RoseSvg: React.FC<{ index: number }> = ({ index }) => (
   </svg>
 );
 
-export const Act2Roses: React.FC<Act2RosesProps> = ({ texts, onUserInteract }) => {
+export const Act2Roses: React.FC<Act2RosesProps> = ({
+  texts,
+  onComplete,
+  onUserInteract,
+}) => {
   const [bloomedCount, setBloomedCount] = useState(0);
   const [bursts, setBursts] = useState<PetalBurst[]>([]);
 
@@ -97,9 +103,12 @@ export const Act2Roses: React.FC<Act2RosesProps> = ({ texts, onUserInteract }) =
           origin: { y: 0.62 },
           colors: ['#e11d48', '#fb7185', '#f5d076', '#fff8f0'],
         });
+        window.setTimeout(() => {
+          onComplete();
+        }, 2100);
       }
     },
-    [bloomedCount, onUserInteract]
+    [bloomedCount, onComplete, onUserInteract]
   );
 
   const handleStageTap = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -110,7 +119,7 @@ export const Act2Roses: React.FC<Act2RosesProps> = ({ texts, onUserInteract }) =
 
   return (
     <div
-      className="relative z-20 flex h-full w-full flex-col justify-between px-5 pt-24 pb-8"
+      className="relative z-20 flex h-full w-full flex-col justify-between px-4 pt-20 pb-5"
       onClick={handleStageTap}
     >
       {/* Tap petal bursts */}
@@ -157,25 +166,30 @@ export const Act2Roses: React.FC<Act2RosesProps> = ({ texts, onUserInteract }) =
           <span className="font-cinzel tracking-wider text-[#f5d076]">
             {bloomedCount} / {TOTAL_ROSES}
           </span>
-          <span className="font-padauk text-[11px] text-[#fff8f0]/80">နှင်းဆီနီ</span>
+          <span className="font-padauk text-[11px] text-[#fff8f0]/80">
+            {texts.act2CounterLabel}
+          </span>
         </motion.div>
       </div>
 
-      {/* Center Blooming 12 Roses Garden */}
-      <div className="my-auto flex flex-col items-center justify-center py-2">
-        <div className="grid grid-cols-4 gap-x-4 gap-y-2.5">
+      {/* Open middle zone keeps the couple's faces 100% visible */}
+      <div className="flex-1" />
+
+      {/* Lower dock: Compact 6x2 Blooming Rose Garland + Sleek Story Card */}
+      <div className="relative z-30 flex flex-col gap-2.5">
+        <div className="mx-auto grid grid-cols-6 gap-2 rounded-2xl border border-[#f5d076]/20 bg-[#140307]/45 px-3 py-2 backdrop-blur-md">
           {Array.from({ length: TOTAL_ROSES }).map((_, idx) => {
             const isBloomed = idx < bloomedCount;
             return (
               <div
                 key={idx}
-                className="relative flex h-12 w-12 items-center justify-center rounded-full border border-[#f5d076]/15 bg-[#140307]/35 backdrop-blur-[2px]"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#f5d076]/15 bg-[#140307]/40"
               >
                 <AnimatePresence>
                   {isBloomed ? (
                     <motion.div
                       initial={{ scale: 0, rotate: -35, opacity: 0 }}
-                      animate={{ scale: 1, rotate: (idx % 2 === 0 ? 1 : -1) * 6, opacity: 1 }}
+                      animate={{ scale: 0.86, rotate: (idx % 2 === 0 ? 1 : -1) * 6, opacity: 1 }}
                       transition={{
                         type: 'spring',
                         stiffness: 340,
@@ -185,7 +199,7 @@ export const Act2Roses: React.FC<Act2RosesProps> = ({ texts, onUserInteract }) =
                       <RoseSvg index={idx} />
                     </motion.div>
                   ) : (
-                    <span className="font-cinzel text-[10px] text-[#f5d076]/35">
+                    <span className="font-cinzel text-[9px] text-[#f5d076]/40">
                       {idx + 1}
                     </span>
                   )}
@@ -194,46 +208,46 @@ export const Act2Roses: React.FC<Act2RosesProps> = ({ texts, onUserInteract }) =
             );
           })}
         </div>
+
+        {/* Bottom sleek story card */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65 }}
+          className="velvet-glass rounded-3xl p-4 text-center"
+        >
+          <AnimeHeading className="font-myanmar-serif text-gold-shimmer text-base font-bold">
+            {texts.act2Title}
+          </AnimeHeading>
+          <AnimeSubtitle
+            text={texts.act2Body}
+            className="font-padauk mt-1.5 text-[12.5px] leading-relaxed text-[#fff8f0]/92"
+          />
+
+          <div className="mt-3">
+            {bloomedCount < TOTAL_ROSES ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  bloomNextRose();
+                }}
+                className="w-full cursor-pointer rounded-2xl border border-[#e11d48]/60 bg-gradient-to-r from-[#9f1239]/85 via-[#e11d48]/85 to-[#9f1239]/85 px-4 py-2.5 font-padauk text-xs text-[#fff8f0] shadow-[0_0_24px_rgba(225,29,72,0.4)] transition active:scale-95"
+              >
+                {texts.act2TapPrompt} ({bloomedCount}/{TOTAL_ROSES}) 🌹
+              </button>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="rounded-2xl border border-[#f5d076]/50 bg-[#f5d076]/12 px-4 py-2.5 font-padauk text-xs text-[#f5d076]"
+              >
+                {texts.act2CompleteNote}
+              </motion.div>
+            )}
+          </div>
+        </motion.div>
       </div>
-
-      {/* Bottom story card */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65 }}
-        className="velvet-glass relative z-30 rounded-3xl p-5 text-center"
-      >
-        <h2 className="font-myanmar-serif text-gold-shimmer text-lg font-bold leading-relaxed">
-          {texts.act2Title}
-        </h2>
-        <AnimeSubtitle
-          text={texts.act2Body}
-          className="font-padauk mt-2 text-[13.5px] leading-relaxed text-[#fff8f0]/90"
-        />
-
-        <div className="mt-4">
-          {bloomedCount < TOTAL_ROSES ? (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                bloomNextRose();
-              }}
-              className="w-full cursor-pointer rounded-2xl border border-[#e11d48]/60 bg-gradient-to-r from-[#9f1239]/85 via-[#e11d48]/85 to-[#9f1239]/85 px-4 py-3 font-padauk text-sm text-[#fff8f0] shadow-[0_0_24px_rgba(225,29,72,0.4)] transition active:scale-95"
-            >
-              နှင်းဆီနီ ပွင့်လန်းစေရန် နေရာမရွေး တို့ထိပါ ({bloomedCount}/{TOTAL_ROSES}) 🌹
-            </button>
-          ) : (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="rounded-2xl border border-[#f5d076]/50 bg-[#f5d076]/12 px-4 py-3 font-padauk text-sm text-[#f5d076]"
-            >
-              {texts.act2CompleteNote}
-            </motion.div>
-          )}
-        </div>
-      </motion.div>
     </div>
   );
 };

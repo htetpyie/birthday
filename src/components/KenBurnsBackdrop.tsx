@@ -8,6 +8,7 @@ interface KenBurnsBackdropProps {
   videoSrc?: string;
   alt: string;
   mood: SceneMood;
+  objectPosition?: string;
   accentGradient?: string;
   dimmed?: boolean;
   spotlight?: boolean;
@@ -18,6 +19,7 @@ export const KenBurnsBackdrop: React.FC<KenBurnsBackdropProps> = ({
   videoSrc,
   alt,
   mood,
+  objectPosition = '50% 20%',
   accentGradient = 'radial-gradient(circle at 50% 32%, rgba(245,208,118,0.22), rgba(225,29,72,0.18) 45%, #140307 100%)',
   dimmed = false,
   spotlight = false,
@@ -108,14 +110,16 @@ export const KenBurnsBackdrop: React.FC<KenBurnsBackdropProps> = ({
             muted
             playsInline
             onError={() => setVideoFailed(true)}
-            className="animate-ken-burns h-full w-full object-cover object-center select-none"
+            style={{ objectPosition }}
+            className="animate-ken-burns h-full w-full object-cover select-none"
           />
         ) : currentImg ? (
           <img
             src={currentImg}
             alt={alt}
             onError={() => setSourceIndex((i) => i + 1)}
-            className="animate-ken-burns h-full w-full object-cover object-center select-none"
+            style={{ objectPosition }}
+            className="animate-ken-burns h-full w-full object-cover select-none"
             draggable={false}
           />
         ) : null}

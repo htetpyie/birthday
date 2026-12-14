@@ -1,17 +1,17 @@
-import React, { useRef } from 'react';
-import { Volume2, VolumeX, Upload, PenLine, Play, Pause } from 'lucide-react';
+import React from 'react';
+import { Volume2, VolumeX, Play, Pause, Eye, EyeOff } from 'lucide-react';
 
 interface StoryProgressBarProps {
   totalActs: number;
-  currentAct: number; // 0 to 4
-  actProgress: number; // 0 to 1
+  currentAct: number;
+  actProgress: number;
   autoPlay: boolean;
   onToggleAutoPlay: () => void;
   onSelectAct: (index: number) => void;
   isMuted: boolean;
   onToggleMute: () => void;
-  onUploadMp3: (file: File) => void;
-  onOpenCustomize: () => void;
+  photoFocus: boolean;
+  onTogglePhotoFocus: () => void;
 }
 
 export const StoryProgressBar: React.FC<StoryProgressBarProps> = ({
@@ -23,11 +23,9 @@ export const StoryProgressBar: React.FC<StoryProgressBarProps> = ({
   onSelectAct,
   isMuted,
   onToggleMute,
-  onUploadMp3,
-  onOpenCustomize,
+  photoFocus,
+  onTogglePhotoFocus,
 }) => {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-
   return (
     <div
       className="absolute inset-x-0 top-0 z-40 px-3.5 pt-3 pb-2"
@@ -72,27 +70,20 @@ export const StoryProgressBar: React.FC<StoryProgressBarProps> = ({
           <span className="font-cinzel tracking-wider">TikTok Auto-Play</span>
         </button>
 
-        {/* Audio, MP3 Upload & Customize Text actions */}
+        {/* Photo Focus & Music Mute controls */}
         <div className="flex items-center gap-1.5">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="audio/mp3,audio/mpeg,audio/*"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) onUploadMp3(file);
-            }}
-          />
-
           <button
             type="button"
-            onClick={() => fileInputRef.current?.click()}
-            title="Upload custom MP3"
-            aria-label="Upload custom MP3"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#f5d076]/30 bg-[#140307]/65 text-[#f5d076] backdrop-blur-md transition hover:border-[#f5d076]/70 active:scale-95"
+            onClick={onTogglePhotoFocus}
+            title={photoFocus ? 'Show story text' : 'Hide text to view full photo'}
+            aria-label={photoFocus ? 'Show story text' : 'Hide text to view full photo'}
+            className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition active:scale-95 ${
+              photoFocus
+                ? 'border-[#f5d076] bg-[#f5d076]/25 text-[#fff8f0]'
+                : 'border-[#f5d076]/30 bg-[#140307]/65 text-[#f5d076] hover:border-[#f5d076]/70'
+            }`}
           >
-            <Upload className="h-3.5 w-3.5" />
+            {photoFocus ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
           </button>
 
           <button
@@ -102,17 +93,11 @@ export const StoryProgressBar: React.FC<StoryProgressBarProps> = ({
             aria-label={isMuted ? 'Unmute music' : 'Mute music'}
             className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#f5d076]/30 bg-[#140307]/65 text-[#f5d076] backdrop-blur-md transition hover:border-[#f5d076]/70 active:scale-95"
           >
-            {isMuted ? <VolumeX className="h-3.5 w-3.5 text-[#e11d48]" /> : <Volume2 className="h-3.5 w-3.5" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenCustomize}
-            title="Customize Burmese messages"
-            aria-label="Customize Burmese messages"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#f5d076]/30 bg-[#140307]/65 text-[#f5d076] backdrop-blur-md transition hover:border-[#f5d076]/70 active:scale-95"
-          >
-            <PenLine className="h-3.5 w-3.5" />
+            {isMuted ? (
+              <VolumeX className="h-3.5 w-3.5 text-[#e11d48]" />
+            ) : (
+              <Volume2 className="h-3.5 w-3.5" />
+            )}
           </button>
         </div>
       </div>

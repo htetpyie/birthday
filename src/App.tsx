@@ -1,68 +1,122 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { loadStoryTexts, saveStoryTexts, type StoryTexts } from './types/story';
+import { STORY_TEXTS } from './types/story';
 import { audioEngine } from './utils/audioEngine';
 import { AtmosphereLayer } from './components/AtmosphereLayer';
-import { KenBurnsBackdrop } from './components/KenBurnsBackdrop';
+import { KenBurnsBackdrop, type SceneMood } from './components/KenBurnsBackdrop';
+import { TouchTrailLayer } from './components/TouchTrailLayer';
 import { LockScreen } from './components/LockScreen';
 import { StoryProgressBar } from './components/StoryProgressBar';
-import { CustomizeDrawer } from './components/CustomizeDrawer';
+import { Act1MorningIntro } from './components/acts/Act1MorningIntro';
 import { Act1Pagoda } from './components/acts/Act1Pagoda';
 import { Act2Roses } from './components/acts/Act2Roses';
-import { Act3CakeGift } from './components/acts/Act3CakeGift';
+import { Act3Cake } from './components/acts/Act3Cake';
+import { Act4Present } from './components/acts/Act4Present';
 import { Act4Lanterns } from './components/acts/Act4Lanterns';
 import { Act5RoyalCard } from './components/acts/Act5RoyalCard';
 
-const ACT_IMAGES = [
-  '/images/1.jpg',
-  '/images/2.jpg',
-  '/images/3.jpg',
-  '/images/4.jpg',
-  '/images/5.jpg',
-];
-
-const ACT_ALTS = [
-  'Shwedagon Pagoda Morning',
-  'Coffee Shop & 12 Monthly Red Roses',
-  'Birthday Cake & Mystery Gift',
-  'Sky Lantern Night',
-  'Royal Birthday Card',
-];
-
-const ACT_GRADIENTS = [
-  'radial-gradient(circle at 50% 24%, rgba(245,208,118,0.34), rgba(180,83,9,0.2) 45%, #140307 100%)',
-  'radial-gradient(circle at 50% 28%, rgba(225,29,72,0.34), rgba(136,19,55,0.22) 48%, #140307 100%)',
-  'radial-gradient(circle at 50% 30%, rgba(245,208,118,0.28), rgba(225,29,72,0.24) 50%, #140307 100%)',
-  'radial-gradient(circle at 50% 22%, rgba(217,119,6,0.32), rgba(49,10,25,0.45) 55%, #140307 100%)',
-  'radial-gradient(circle at 50% 25%, rgba(245,208,118,0.32), rgba(159,18,57,0.28) 50%, #140307 100%)',
+// 7 Unique Slides — zero duplicated illustrations
+const ACT_MEDIA: Array<{
+  sources: string[];
+  videoSrc: string;
+  alt: string;
+  mood: SceneMood;
+  objectPosition: string;
+  gradient: string;
+}> = [
+  {
+    sources: ['/images/0.jpeg', '/images/1.jpg'],
+    videoSrc: '/images/1.mp4',
+    alt: 'Shwedagon Pagoda Morning Arrival',
+    mood: 'pagoda',
+    objectPosition: '50% 22%',
+    gradient:
+      'radial-gradient(circle at 50% 24%, rgba(245,208,118,0.34), rgba(180,83,9,0.2) 45%, #140307 100%)',
+  },
+  {
+    sources: ['/images/pagoda_offering.jpg', '/images/pagoda_offering.jpeg', '/images/0.jpeg'],
+    videoSrc: '/images/pagoda_offering.mp4',
+    alt: 'Offering Flowers at Shwedagon Pagoda',
+    mood: 'pagoda',
+    objectPosition: '50% 24%',
+    gradient:
+      'radial-gradient(circle at 50% 22%, rgba(245,208,118,0.38), rgba(180,83,9,0.22) 45%, #140307 100%)',
+  },
+  {
+    sources: ['/images/1.jpeg', '/images/2.jpg', '/images/2.jpeg'],
+    videoSrc: '/images/2.mp4',
+    alt: 'Coffee Shop & 12 Monthly Red Roses',
+    mood: 'cafe',
+    objectPosition: '50% 24%',
+    gradient:
+      'radial-gradient(circle at 50% 28%, rgba(225,29,72,0.34), rgba(136,19,55,0.22) 48%, #140307 100%)',
+  },
+  {
+    sources: ['/images/cake.jpg', '/images/cake.jpeg', '/images/2.jpeg'],
+    videoSrc: '/images/cake.mp4',
+    alt: 'Birthday Cake Make a Wish',
+    mood: 'cake',
+    objectPosition: '50% 22%',
+    gradient:
+      'radial-gradient(circle at 50% 30%, rgba(245,208,118,0.28), rgba(225,29,72,0.24) 50%, #140307 100%)',
+  },
+  {
+    sources: ['/images/2.jpeg', '/images/3.jpg', '/images/cake.jpg'],
+    videoSrc: '/images/3.mp4',
+    alt: 'Mystery Birthday Present Surprise',
+    mood: 'cake',
+    objectPosition: '50% 18%',
+    gradient:
+      'radial-gradient(circle at 50% 28%, rgba(245,208,118,0.32), rgba(225,29,72,0.28) 50%, #140307 100%)',
+  },
+  {
+    sources: ['/images/3.jpeg', '/images/4.jpg', '/images/4.jpeg'],
+    videoSrc: '/images/4.mp4',
+    alt: 'Sky Lantern Night',
+    mood: 'lanterns',
+    objectPosition: '50% 26%',
+    gradient:
+      'radial-gradient(circle at 50% 22%, rgba(217,119,6,0.32), rgba(49,10,25,0.45) 55%, #140307 100%)',
+  },
+  {
+    sources: ['/images/royal.jpg', '/images/royal.jpeg', '/images/5.jpg', '/images/3.jpeg'],
+    videoSrc: '/images/5.mp4',
+    alt: 'Royal Birthday Card Finale',
+    mood: 'royal',
+    objectPosition: '50% 22%',
+    gradient:
+      'radial-gradient(circle at 50% 25%, rgba(245,208,118,0.32), rgba(159,18,57,0.28) 50%, #140307 100%)',
+  },
 ];
 
 const AUTO_PLAY_DURATION_MS = 9500;
-const TOTAL_ACTS = 5;
+const TOTAL_ACTS = ACT_MEDIA.length; // 6 acts
 
 export function App() {
   const [unlocked, setUnlocked] = useState(false);
-  const [currentAct, setCurrentAct] = useState(0); // 0..4
+  const [currentAct, setCurrentAct] = useState(0); // 0..5
   const [autoPlay, setAutoPlay] = useState(false);
   const [actProgress, setActProgress] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
-  const [customSongName, setCustomSongName] = useState<string | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [texts, setTexts] = useState<StoryTexts>(() => loadStoryTexts());
+  const texts = STORY_TEXTS;
+  const [cakeLighting, setCakeLighting] = useState({ dimmed: false, spotlight: false });
+  const [presentSpotlight, setPresentSpotlight] = useState(false);
+  const [lightLeakKey, setLightLeakKey] = useState(0);
+  const [photoFocus, setPhotoFocus] = useState(false);
+  const [holdPaused, setHoldPaused] = useState(false);
 
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
   const autoPlayStartRef = useRef<number>(Date.now());
   const pauseUntilRef = useRef<number>(0);
 
-  const handleTextsChange = useCallback((next: StoryTexts) => {
-    setTexts(next);
-    saveStoryTexts(next);
-  }, []);
-
-  const handleUploadMp3 = useCallback((file: File) => {
-    const name = audioEngine.loadCustomMp3(file);
-    setCustomSongName(name);
+  // Silently preload all 7 anime illustrations & check bundled audio behind the Lock Screen
+  useEffect(() => {
+    void audioEngine.initBundledAudio();
+    ACT_MEDIA.forEach((media) => {
+      const img = new Image();
+      img.src = media.sources[0];
+    });
   }, []);
 
   const handleToggleMute = useCallback(() => {
@@ -75,46 +129,55 @@ export function App() {
     setUnlocked(true);
     setCurrentAct(0);
     setActProgress(0);
+    setLightLeakKey((k) => k + 1);
     autoPlayStartRef.current = Date.now();
   }, []);
 
-  const goToAct = useCallback((index: number) => {
-    const clamped = Math.max(0, Math.min(TOTAL_ACTS - 1, index));
-    setCurrentAct(clamped);
-    setActProgress(0);
+  const resetActEffects = useCallback(() => {
+    setCakeLighting({ dimmed: false, spotlight: false });
+    setPresentSpotlight(false);
+    setLightLeakKey((k) => k + 1);
     autoPlayStartRef.current = Date.now();
   }, []);
+
+  const goToAct = useCallback(
+    (index: number) => {
+      const clamped = Math.max(0, Math.min(TOTAL_ACTS - 1, index));
+      setCurrentAct(clamped);
+      setActProgress(0);
+      resetActEffects();
+    },
+    [resetActEffects]
+  );
 
   const goNext = useCallback(() => {
     setCurrentAct((prev) => {
       if (prev < TOTAL_ACTS - 1) {
         setActProgress(0);
-        autoPlayStartRef.current = Date.now();
+        resetActEffects();
         return prev + 1;
       }
       return prev;
     });
-  }, []);
+  }, [resetActEffects]);
 
   const goPrev = useCallback(() => {
     setCurrentAct((prev) => {
       if (prev > 0) {
         setActProgress(0);
-        autoPlayStartRef.current = Date.now();
+        resetActEffects();
         return prev - 1;
       }
       return prev;
     });
-  }, []);
+  }, [resetActEffects]);
 
-  // Briefly pause auto-play timer when user engages in an interactive action
   const handleUserInteract = useCallback(() => {
     pauseUntilRef.current = Date.now() + 2600;
   }, []);
 
-  // Auto-Play Story Mode progression
   useEffect(() => {
-    if (!unlocked || !autoPlay || drawerOpen) {
+    if (!unlocked || !autoPlay) {
       if (!autoPlay) setActProgress(1);
       return;
     }
@@ -128,7 +191,7 @@ export function App() {
       const dt = now - lastTick;
       lastTick = now;
 
-      if (Date.now() < pauseUntilRef.current) return;
+      if (Date.now() < pauseUntilRef.current || holdPaused) return;
 
       elapsed += dt;
       const pct = Math.min(1, elapsed / AUTO_PLAY_DURATION_MS);
@@ -137,6 +200,7 @@ export function App() {
       if (pct >= 1) {
         if (currentAct < TOTAL_ACTS - 1) {
           setCurrentAct((prev) => prev + 1);
+          resetActEffects();
           elapsed = 0;
         } else {
           setAutoPlay(false);
@@ -145,27 +209,25 @@ export function App() {
     }, 80);
 
     return () => window.clearInterval(interval);
-  }, [unlocked, autoPlay, currentAct, drawerOpen]);
+  }, [unlocked, autoPlay, currentAct, holdPaused, resetActEffects]);
 
-  // Keyboard arrow support for desktop preview
   useEffect(() => {
-    if (!unlocked || drawerOpen) return;
+    if (!unlocked) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') goNext();
       if (e.key === 'ArrowLeft') goPrev();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [unlocked, drawerOpen, goNext, goPrev]);
+  }, [unlocked, goNext, goPrev]);
 
-  // Horizontal swipe gesture handlers
   const handleTouchStart = (e: React.TouchEvent) => {
     const touch = e.touches[0];
     swipeStartRef.current = { x: touch.clientX, y: touch.clientY };
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (!swipeStartRef.current || !unlocked || drawerOpen) return;
+    if (!swipeStartRef.current || !unlocked) return;
     const touch = e.changedTouches[0];
     const dx = touch.clientX - swipeStartRef.current.x;
     const dy = touch.clientY - swipeStartRef.current.y;
@@ -177,17 +239,34 @@ export function App() {
     }
   };
 
-  // Edge tap navigation (left 25% = prev, right 25% = next) when tapping background
-  const handleStageTap = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!unlocked || drawerOpen) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) / rect.width;
-    if (relX < 0.25) goPrev();
-    else if (relX > 0.75) goNext();
+  // Native Instagram/TikTok Story "Press & Hold to Pause" on stage background
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (!unlocked) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('button, input, textarea, form')) return;
+    holdTimerRef.current = window.setTimeout(() => {
+      setHoldPaused(true);
+    }, 260);
   };
+
+  const handleStagePointerUp = () => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    if (holdPaused) {
+      setHoldPaused(false);
+    }
+  };
+
+  const uiHidden = photoFocus || holdPaused;
+  const activeMedia = ACT_MEDIA[currentAct];
 
   return (
     <main className="relative flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#0c0204]">
+      {/* Fingertip Golden Stardust & Mini-Heart Touch Trail */}
+      <TouchTrailLayer />
+
       {/* Subtle outer cinema ambient glow on wide screens */}
       <div
         className="pointer-events-none fixed inset-0 hidden sm:block"
@@ -201,35 +280,56 @@ export function App() {
       <section
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        onClick={handleStageTap}
+        onPointerDown={handleStagePointerDown}
+        onPointerUp={handleStagePointerUp}
+        onPointerCancel={handleStagePointerUp}
+        onPointerLeave={handleStagePointerUp}
         className="relative h-[100dvh] w-full max-w-[460px] overflow-hidden bg-[#140307] shadow-[0_0_80px_rgba(0,0,0,0.85)] sm:border-x sm:border-[#f5d076]/15"
       >
-        {/* Background illustration with Ken Burns 3D parallax motion */}
+        {/* Background illustration with Gyroscope 3D Parallax, Ken Burns & Makoto Shinkai Lighting */}
         <AnimatePresence mode="wait">
           <motion.div
             key={unlocked ? `bg-act-${currentAct}` : 'bg-lock'}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            initial={{ opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.75 }}
             className="absolute inset-0"
           >
             <KenBurnsBackdrop
-              src={unlocked ? ACT_IMAGES[currentAct] : ACT_IMAGES[0]}
-              alt={unlocked ? ACT_ALTS[currentAct] : 'Romantic Birthday Cover'}
+              sources={unlocked ? activeMedia.sources : ACT_MEDIA[0].sources}
+              videoSrc={unlocked ? activeMedia.videoSrc : ACT_MEDIA[0].videoSrc}
+              alt={unlocked ? activeMedia.alt : 'Romantic Birthday Cover'}
+              mood={unlocked ? activeMedia.mood : 'lock'}
+              objectPosition={unlocked ? activeMedia.objectPosition : '50% 22%'}
               accentGradient={
                 unlocked
-                  ? ACT_GRADIENTS[currentAct]
+                  ? activeMedia.gradient
                   : 'radial-gradient(circle at 50% 28%, rgba(225,29,72,0.32), rgba(245,208,118,0.12) 48%, #140307 100%)'
               }
+              dimmed={unlocked && currentAct === 3 && cakeLighting.dimmed}
+              spotlight={unlocked && currentAct === 4 && presentSpotlight}
             />
           </motion.div>
         </AnimatePresence>
 
-        {/* Floating rose petals + golden stardust particles */}
-        <AtmosphereLayer intense={!unlocked || currentAct === 4} />
+        {/* Warm Golden Anime Light-Leak Transition Flash */}
+        <motion.div
+          key={`leak-${lightLeakKey}`}
+          initial={{ opacity: lightLeakKey > 0 ? 0.65 : 0 }}
+          animate={{ opacity: 0 }}
+          transition={{ duration: 0.9, ease: 'easeOut' }}
+          className="pointer-events-none absolute inset-0 z-30 mix-blend-screen"
+          style={{
+            background:
+              'radial-gradient(circle at 75% 20%, rgba(255,243,207,0.85) 0%, rgba(245,208,118,0.45) 38%, rgba(225,29,72,0.2) 70%, transparent 100%)',
+          }}
+        />
 
-        {/* Top Instagram-style Story Progress Bars & Controls (after unlock) */}
+        {/* Floating rose petals + golden stardust particles */}
+        <AtmosphereLayer intense={!unlocked || currentAct === 6} />
+
+        {/* Top Instagram-style 6-Segment Story Progress Bars & Controls */}
         {unlocked && (
           <StoryProgressBar
             totalActs={TOTAL_ACTS}
@@ -248,50 +348,70 @@ export function App() {
             onSelectAct={goToAct}
             isMuted={isMuted}
             onToggleMute={handleToggleMute}
-            onUploadMp3={handleUploadMp3}
-            onOpenCustomize={() => setDrawerOpen(true)}
+            photoFocus={photoFocus}
+            onTogglePhotoFocus={() => setPhotoFocus((prev) => !prev)}
           />
         )}
 
-        {/* Lock Screen vs 5-Act Story */}
+        {/* Lock Screen vs 6-Act Story */}
         <AnimatePresence mode="wait">
           {!unlocked ? (
             <LockScreen
               key="lock-screen"
               texts={texts}
-              customSongName={customSongName}
-              onUploadMp3={handleUploadMp3}
               onUnlock={handleUnlock}
             />
           ) : (
             <motion.div
               key={`act-${currentAct}`}
               initial={{ opacity: 0, x: 18 }}
-              animate={{ opacity: 1, x: 0 }}
+              animate={{ opacity: uiHidden ? 0 : 1, x: 0 }}
               exit={{ opacity: 0, x: -18 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-              className="relative h-full w-full"
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              className={`relative h-full w-full ${uiHidden ? 'pointer-events-none' : ''}`}
             >
               {currentAct === 0 && (
-                <Act1Pagoda texts={texts} onUserInteract={handleUserInteract} />
+                <Act1MorningIntro texts={texts} onGoToOffering={() => goToAct(1)} />
               )}
               {currentAct === 1 && (
-                <Act2Roses texts={texts} onUserInteract={handleUserInteract} />
-              )}
-              {currentAct === 2 && (
-                <Act3CakeGift texts={texts} onUserInteract={handleUserInteract} />
-              )}
-              {currentAct === 3 && (
-                <Act4Lanterns
+                <Act1Pagoda
                   texts={texts}
-                  onGoToRoyalCard={() => goToAct(4)}
+                  onComplete={() => goToAct(2)}
                   onUserInteract={handleUserInteract}
                 />
               )}
+              {currentAct === 2 && (
+                <Act2Roses
+                  texts={texts}
+                  onComplete={() => goToAct(3)}
+                  onUserInteract={handleUserInteract}
+                />
+              )}
+              {currentAct === 3 && (
+                <Act3Cake
+                  texts={texts}
+                  onGoToPresent={() => goToAct(4)}
+                  onUserInteract={handleUserInteract}
+                  onLightingChange={setCakeLighting}
+                />
+              )}
               {currentAct === 4 && (
+                <Act4Present
+                  texts={texts}
+                  onUserInteract={handleUserInteract}
+                  onSpotlight={() => setPresentSpotlight(true)}
+                />
+              )}
+              {currentAct === 5 && (
+                <Act4Lanterns
+                  texts={texts}
+                  onGoToRoyalCard={() => goToAct(6)}
+                  onUserInteract={handleUserInteract}
+                />
+              )}
+              {currentAct === 6 && (
                 <Act5RoyalCard
                   texts={texts}
-                  onOpenCustomize={() => setDrawerOpen(true)}
                   onReplay={() => {
                     setAutoPlay(false);
                     goToAct(0);
@@ -301,54 +421,7 @@ export function App() {
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* Discreet Left/Right manual navigation chevrons */}
-        {unlocked && (
-          <div
-            className="pointer-events-none absolute inset-x-2 top-1/2 z-30 flex -translate-y-1/2 items-center justify-between"
-          >
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                goPrev();
-              }}
-              disabled={currentAct === 0}
-              aria-label="Previous Act"
-              className={`pointer-events-auto flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#f5d076]/20 bg-[#140307]/45 text-[#f5d076]/80 backdrop-blur-sm transition hover:border-[#f5d076]/60 active:scale-90 ${
-                currentAct === 0 ? 'opacity-0 pointer-events-none' : 'opacity-70 hover:opacity-100'
-              }`}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                goNext();
-              }}
-              disabled={currentAct === TOTAL_ACTS - 1}
-              aria-label="Next Act"
-              className={`pointer-events-auto flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#f5d076]/20 bg-[#140307]/45 text-[#f5d076]/80 backdrop-blur-sm transition hover:border-[#f5d076]/60 active:scale-90 ${
-                currentAct === TOTAL_ACTS - 1
-                  ? 'opacity-0 pointer-events-none'
-                  : 'opacity-70 hover:opacity-100'
-              }`}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
-        )}
       </section>
-
-      {/* Customize Text Drawer */}
-      <CustomizeDrawer
-        open={drawerOpen}
-        texts={texts}
-        onChange={handleTextsChange}
-        onClose={() => setDrawerOpen(false)}
-      />
     </main>
   );
 }

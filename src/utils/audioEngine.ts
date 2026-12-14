@@ -1,6 +1,6 @@
 /**
- * Romantic Web Audio API music box & warm pad engine,
- * with seamless support for user-uploaded custom MP3 tracks.
+ * Romantic "Happy Birthday to You" Music-Box & Warm Pad Synthesizer (F Major, gentle 3/4 waltz),
+ * with seamless support for user-uploaded custom MP3 tracks and personal Voice Notes.
  */
 class RomanticAudioEngine {
   private ctx: AudioContext | null = null;
@@ -11,32 +11,53 @@ class RomanticAudioEngine {
   private noteIndex = 0;
 
   private customAudio: HTMLAudioElement | null = null;
-  private customUrl: string | null = null;
-  private customFileName: string | null = null;
+  private bundledBgmChecked = false;
 
   private voiceAudio: HTMLAudioElement | null = null;
-  private voiceUrl: string | null = null;
-  private voiceFileName: string | null = null;
   private isVoicePlaying = false;
+  private hasBundledVoice = false;
 
-  // Gentle romantic F major / D minor progression (frequencies in Hz)
-  private readonly melody: Array<{ freq: number; bass?: number; dur: number }> = [
-    { freq: 523.25, bass: 174.61, dur: 0.7 }, // C5 / F3
-    { freq: 659.25, dur: 0.7 }, // E5
-    { freq: 698.46, dur: 0.7 }, // F5
-    { freq: 880.0, dur: 1.05 }, // A5
-    { freq: 783.99, bass: 146.83, dur: 0.7 }, // G5 / D3
-    { freq: 698.46, dur: 0.7 }, // F5
-    { freq: 659.25, dur: 0.7 }, // E5
-    { freq: 587.33, dur: 1.05 }, // D5
-    { freq: 523.25, bass: 116.54, dur: 0.7 }, // C5 / Bb2
-    { freq: 587.33, dur: 0.7 }, // D5
-    { freq: 698.46, dur: 0.7 }, // F5
-    { freq: 783.99, dur: 1.05 }, // G5
-    { freq: 659.25, bass: 130.81, dur: 0.7 }, // E5 / C3
-    { freq: 587.33, dur: 0.7 }, // D5
-    { freq: 523.25, dur: 1.4 }, // C5
-    { freq: 440.0, dur: 0.7 }, // A4
+  // Romantic slow music-box arrangement of "Happy Birthday to You" in F Major
+  // (C5=523.25, D5=587.33, E5=659.25, F5=698.46, G5=783.99, A5=880.00, Bb5=932.33, C6=1046.50)
+  // Warm bass pads: F3=174.61, C3=130.81, Bb2=116.54, A2=110.00, D3=146.83
+  private readonly melody: Array<{
+    freq: number;
+    harmony?: number;
+    bass?: number;
+    dur: number;
+  }> = [
+    // "Hap-py Birth-day to you" (F -> C7)
+    { freq: 523.25, dur: 0.42 }, // C5 (Hap-)
+    { freq: 523.25, dur: 0.24 }, // C5 (-py)
+    { freq: 587.33, harmony: 440.0, bass: 174.61, dur: 0.68 }, // D5 / F3 (Birth-)
+    { freq: 523.25, harmony: 349.23, dur: 0.68 }, // C5 (-day)
+    { freq: 698.46, harmony: 440.0, dur: 0.68 }, // F5 (to)
+    { freq: 659.25, harmony: 392.0, bass: 130.81, dur: 1.32 }, // E5 / C3 (you)
+
+    // "Hap-py Birth-day to you" (C7 -> F)
+    { freq: 523.25, dur: 0.42 }, // C5 (Hap-)
+    { freq: 523.25, dur: 0.24 }, // C5 (-py)
+    { freq: 587.33, harmony: 392.0, bass: 130.81, dur: 0.68 }, // D5 / C3 (Birth-)
+    { freq: 523.25, harmony: 329.63, dur: 0.68 }, // C5 (-day)
+    { freq: 783.99, harmony: 523.25, dur: 0.68 }, // G5 (to)
+    { freq: 698.46, harmony: 440.0, bass: 174.61, dur: 1.32 }, // F5 / F3 (you)
+
+    // "Hap-py Birth-day dear Thiri..." (F -> Bb)
+    { freq: 523.25, dur: 0.42 }, // C5 (Hap-)
+    { freq: 523.25, dur: 0.24 }, // C5 (-py)
+    { freq: 1046.5, harmony: 698.46, bass: 174.61, dur: 0.72 }, // C6 / F3 (Birth-)
+    { freq: 880.0, harmony: 523.25, dur: 0.68 }, // A5 (-day)
+    { freq: 698.46, harmony: 466.16, bass: 116.54, dur: 0.68 }, // F5 / Bb2 (dear)
+    { freq: 659.25, harmony: 440.0, bass: 146.83, dur: 0.68 }, // E5 / D3 (The...)
+    { freq: 587.33, harmony: 349.23, bass: 116.54, dur: 1.28 }, // D5 / Bb2 (...the lay)
+
+    // "Hap-py Birth-day to you" (Bb -> F/C -> C7 -> F)
+    { freq: 932.33, dur: 0.42 }, // Bb5 (Hap-)
+    { freq: 932.33, dur: 0.24 }, // Bb5 (-py)
+    { freq: 880.0, harmony: 523.25, bass: 174.61, dur: 0.72 }, // A5 / F3 (Birth-)
+    { freq: 698.46, harmony: 440.0, dur: 0.68 }, // F5 (-day)
+    { freq: 783.99, harmony: 523.25, bass: 130.81, dur: 0.72 }, // G5 / C3 (to)
+    { freq: 698.46, harmony: 440.0, bass: 174.61, dur: 1.85 }, // F5 / F3 (you...)
   ];
 
   private ensureContext(): AudioContext | null {
@@ -83,47 +104,62 @@ class RomanticAudioEngine {
 
     const now = ctx.currentTime;
 
-    // Soft music-box bell tone
+    // Warm celesta / music-box lead tone
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(step.freq, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.22, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + step.dur * 1.9);
+    gain.gain.exponentialRampToValueAtTime(0.24, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.95, step.dur * 2.1));
 
     osc.connect(gain);
     gain.connect(master);
     osc.start(now);
-    osc.stop(now + step.dur * 2);
+    osc.stop(now + Math.max(1.0, step.dur * 2.2));
 
-    // Subtle shimmer overtone
+    // Gentle crystal music-box overtone
     const overtone = ctx.createOscillator();
     const overtoneGain = ctx.createGain();
     overtone.type = 'triangle';
     overtone.frequency.setValueAtTime(step.freq * 2, now);
     overtoneGain.gain.setValueAtTime(0.0001, now);
-    overtoneGain.gain.exponentialRampToValueAtTime(0.045, now + 0.03);
-    overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + step.dur * 1.2);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.045, now + 0.02);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.6, step.dur * 1.25));
     overtone.connect(overtoneGain);
     overtoneGain.connect(master);
     overtone.start(now);
-    overtone.stop(now + step.dur * 1.3);
+    overtone.stop(now + Math.max(0.65, step.dur * 1.3));
 
-    // Warm bass pad on chord changes
+    // Soft romantic inner harmony note
+    if (step.harmony) {
+      const harmOsc = ctx.createOscillator();
+      const harmGain = ctx.createGain();
+      harmOsc.type = 'sine';
+      harmOsc.frequency.setValueAtTime(step.harmony, now);
+      harmGain.gain.setValueAtTime(0.0001, now);
+      harmGain.gain.exponentialRampToValueAtTime(0.095, now + 0.06);
+      harmGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
+      harmOsc.connect(harmGain);
+      harmGain.connect(master);
+      harmOsc.start(now);
+      harmOsc.stop(now + 1.5);
+    }
+
+    // Lush warm bass pad on phrase chords
     if (step.bass) {
       const bassOsc = ctx.createOscillator();
       const bassGain = ctx.createGain();
       bassOsc.type = 'sine';
       bassOsc.frequency.setValueAtTime(step.bass, now);
       bassGain.gain.setValueAtTime(0.0001, now);
-      bassGain.gain.linearRampToValueAtTime(0.16, now + 0.35);
-      bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+      bassGain.gain.linearRampToValueAtTime(0.15, now + 0.25);
+      bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
       bassOsc.connect(bassGain);
       bassGain.connect(master);
       bassOsc.start(now);
-      bassOsc.stop(now + 2.9);
+      bassOsc.stop(now + 2.5);
     }
 
     this.loopTimer = window.setTimeout(() => {
@@ -154,58 +190,50 @@ class RomanticAudioEngine {
     return this.isMuted;
   }
 
-  public getCustomFileName(): string | null {
-    return this.customFileName;
+  public async initBundledAudio(): Promise<{ hasVoice: boolean }> {
+    if (!this.bundledBgmChecked) {
+      this.bundledBgmChecked = true;
+      try {
+        const bgmRes = await fetch('/audio/bgm.mp3', { method: 'HEAD' });
+        const bgmType = bgmRes.headers.get('content-type') || '';
+        if (bgmRes.ok && !bgmType.includes('text/html')) {
+          const audio = new Audio('/audio/bgm.mp3');
+          audio.loop = true;
+          audio.volume = 0.65;
+          audio.muted = this.isMuted;
+          this.customAudio = audio;
+        }
+      } catch {
+        // Fall back to romantic Happy Birthday music-box synth
+      }
+
+      try {
+        const voiceRes = await fetch('/audio/voice.mp3', { method: 'HEAD' });
+        const voiceType = voiceRes.headers.get('content-type') || '';
+        if (voiceRes.ok && !voiceType.includes('text/html')) {
+          const voice = new Audio('/audio/voice.mp3');
+          voice.volume = 1;
+          this.voiceAudio = voice;
+          this.hasBundledVoice = true;
+        }
+      } catch {
+        this.hasBundledVoice = false;
+      }
+    }
+    return { hasVoice: this.hasBundledVoice };
   }
 
-  public loadCustomMp3(file: File): string {
-    this.stopSynth();
-    if (this.customAudio) {
-      this.customAudio.pause();
-    }
-    if (this.customUrl) {
-      URL.revokeObjectURL(this.customUrl);
-    }
-    const url = URL.createObjectURL(file);
-    this.customUrl = url;
-    this.customFileName = file.name;
-
-    const audio = new Audio(url);
-    audio.loop = true;
-    audio.volume = 0.65;
-    audio.muted = this.isMuted;
-    this.customAudio = audio;
-
-    if (this.isPlaying) {
-      void audio.play().catch(() => {});
-    }
-    return file.name;
+  public hasVoiceNote(): boolean {
+    return this.hasBundledVoice;
   }
 
-  public loadVoiceNote(file: File, onEnded?: () => void): string {
-    if (this.voiceAudio) {
-      this.voiceAudio.pause();
-    }
-    if (this.voiceUrl) {
-      URL.revokeObjectURL(this.voiceUrl);
-    }
-    const url = URL.createObjectURL(file);
-    this.voiceUrl = url;
-    this.voiceFileName = file.name;
-
-    const audio = new Audio(url);
-    audio.volume = 1;
-    audio.onended = () => {
+  public onVoiceEnded(cb: () => void): void {
+    if (!this.voiceAudio) return;
+    this.voiceAudio.onended = () => {
       this.isVoicePlaying = false;
       this.duckBackground(false);
-      onEnded?.();
+      cb();
     };
-    this.voiceAudio = audio;
-    return file.name;
-  }
-
-  public getVoiceFileName(): string | null {
-    return this.voiceFileName;
   }
 
   private duckBackground(duck: boolean): void {
@@ -256,6 +284,84 @@ class RomanticAudioEngine {
     gain.connect(master);
     osc.start(now);
     osc.stop(now + 0.48);
+  }
+
+  /** Soft golden Myanmar temple bell (ကြေးစည် / ခေါင်းလောင်း) harmonic shimmer */
+  public playTempleBell(): void {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    const master = this.masterGain;
+    if (!ctx || !master) return;
+
+    const now = ctx.currentTime;
+    const partials = [
+      { freq: 528, amp: 0.22, decay: 2.2 },
+      { freq: 1056, amp: 0.1, decay: 1.6 },
+      { freq: 1589, amp: 0.055, decay: 1.1 },
+    ];
+    partials.forEach(({ freq, amp, decay }) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(amp, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(now);
+      osc.stop(now + decay + 0.05);
+    });
+  }
+
+  /** Gentle warm major-9th wish chord shimmer when the birthday candle is blown out */
+  public playWishChord(): void {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    const master = this.masterGain;
+    if (!ctx || !master) return;
+
+    const now = ctx.currentTime;
+    const notes = [349.23, 440.0, 523.25, 659.25, 783.99]; // Fmaj9
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      const t = now + idx * 0.07;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.14, t + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.85);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(t);
+      osc.stop(t + 1.9);
+    });
+  }
+
+  /** Magical ascending harp glissando when untying the golden mystery present ribbon */
+  public playHarpGlissando(): void {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    const master = this.masterGain;
+    if (!ctx || !master) return;
+
+    const now = ctx.currentTime;
+    const notes = [523.25, 587.33, 698.46, 783.99, 880.0, 1046.5, 1174.66, 1396.91];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const t = now + idx * 0.055;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.16, t + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
+      osc.connect(gain);
+      gain.connect(master);
+      osc.start(t);
+      osc.stop(t + 1.0);
+    });
   }
 }
 

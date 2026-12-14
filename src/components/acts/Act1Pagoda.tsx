@@ -4,11 +4,15 @@ import { Sparkles, ArrowUp } from 'lucide-react';
 import type { StoryTexts } from '../../types/story';
 import { audioEngine } from '../../utils/audioEngine';
 import { AnimeSubtitle } from '../AnimeSubtitle';
+import { AnimeHeading } from '../AnimeHeading';
 
 interface Act1PagodaProps {
   texts: StoryTexts;
+  onComplete: () => void;
   onUserInteract?: () => void;
 }
+
+const REQUIRED_OFFERINGS = 3;
 
 interface PrayerSpark {
   id: number;
@@ -18,14 +22,18 @@ interface PrayerSpark {
   drift: number;
 }
 
-export const Act1Pagoda: React.FC<Act1PagodaProps> = ({ texts, onUserInteract }) => {
+export const Act1Pagoda: React.FC<Act1PagodaProps> = ({
+  texts,
+  onComplete,
+  onUserInteract,
+}) => {
   const [sparks, setSparks] = useState<PrayerSpark[]>([]);
   const [offerCount, setOfferCount] = useState(0);
   const [auraBurst, setAuraBurst] = useState(0);
 
   const launchPrayerSparks = useCallback(() => {
     onUserInteract?.();
-    audioEngine.playSparkChime(1 + (offerCount % 4) * 0.08);
+    audioEngine.playTempleBell();
 
     if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
       try {
@@ -45,13 +53,21 @@ export const Act1Pagoda: React.FC<Act1PagodaProps> = ({ texts, onUserInteract })
     }));
 
     setSparks((prev) => [...prev.slice(-36), ...newSparks]);
-    setOfferCount((c) => c + 1);
     setAuraBurst((b) => b + 1);
+    setOfferCount((prev) => {
+      const next = prev + 1;
+      if (next === REQUIRED_OFFERINGS) {
+        window.setTimeout(() => {
+          onComplete();
+        }, 1600);
+      }
+      return next;
+    });
 
     window.setTimeout(() => {
       setSparks((prev) => prev.filter((s) => !newSparks.some((ns) => ns.id === s.id)));
     }, 2800);
-  }, [offerCount, onUserInteract]);
+  }, [onComplete, onUserInteract]);
 
   const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (info.offset.y < -28 || info.velocity.y < -140) {
@@ -60,7 +76,7 @@ export const Act1Pagoda: React.FC<Act1PagodaProps> = ({ texts, onUserInteract })
   };
 
   return (
-    <div className="relative z-20 flex h-full w-full flex-col justify-between px-5 pt-24 pb-8">
+    <div className="relative z-20 flex h-full w-full flex-col justify-between px-4 pt-20 pb-5">
       {/* Rising Golden Prayer Sparks Layer */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <AnimatePresence>
@@ -119,24 +135,24 @@ export const Act1Pagoda: React.FC<Act1PagodaProps> = ({ texts, onUserInteract })
         </span>
       </motion.div>
 
-      {/* Bottom velvet story card + interactive drag/tap offering button */}
+      {/* Bottom sleek velvet story card + interactive drag/tap offering button */}
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, delay: 0.1 }}
-        className="velvet-glass relative z-30 rounded-3xl p-5 text-center"
+        className="velvet-glass relative z-30 rounded-3xl p-4 text-center"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="font-myanmar-serif text-gold-shimmer text-lg font-bold leading-relaxed">
+        <AnimeHeading className="font-myanmar-serif text-gold-shimmer text-base font-bold">
           {texts.act1Title}
-        </h2>
+        </AnimeHeading>
         <AnimeSubtitle
           text={texts.act1Body}
-          className="font-padauk mt-2.5 text-[13.5px] leading-relaxed text-[#fff8f0]/90"
+          className="font-padauk mt-1.5 text-[12.5px] leading-relaxed text-[#fff8f0]/92"
         />
 
         {/* Interactive Tap or Drag Upward Offering Button */}
-        <div className="mt-4 flex flex-col items-center gap-2">
+        <div className="mt-3 flex flex-col items-center gap-1.5">
           <motion.button
             type="button"
             drag="y"
@@ -146,7 +162,7 @@ export const Act1Pagoda: React.FC<Act1PagodaProps> = ({ texts, onUserInteract })
             onDragEnd={handleDragEnd}
             onClick={launchPrayerSparks}
             whileTap={{ scale: 0.96 }}
-            className="group relative flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl border border-[#f5d076]/55 bg-gradient-to-r from-[#881337]/80 via-[#b91c48]/80 to-[#881337]/80 px-4 py-3.5 text-sm font-medium text-[#fff8f0] shadow-[0_0_24px_rgba(245,208,118,0.28)] transition hover:border-[#f5d076] touch-none"
+            className="group relative flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#f5d076]/55 bg-gradient-to-r from-[#881337]/80 via-[#b91c48]/80 to-[#881337]/80 px-3.5 py-2.5 text-sm font-medium text-[#fff8f0] shadow-[0_0_24px_rgba(245,208,118,0.28)] transition hover:border-[#f5d076] touch-none"
           >
             <motion.span
               animate={{ y: [0, -4, 0] }}
@@ -163,8 +179,10 @@ export const Act1Pagoda: React.FC<Act1PagodaProps> = ({ texts, onUserInteract })
 
           <p className="font-padauk text-[11px] text-[#f5d076]/85">
             {offerCount === 0
-              ? 'ခလုတ်ကို တို့ထိပါ (သို့) အပေါ်သို့ ဆွဲတင်ပါ ✨'
-              : `ရွှေရောင်ဆုတောင်းမီးပွား ${offerCount} ကြိမ် ပို့ဆောင်ပြီးပါပြီ ✨`}
+              ? texts.act1HintInitial
+              : offerCount >= REQUIRED_OFFERINGS
+                ? 'ဆုတောင်းမေတ္တာများ ပြည့်ဝပါစေ ✨'
+                : `ရွှေရောင်ဆုတောင်းမီးပွား (${offerCount}/${REQUIRED_OFFERINGS}) ✨`}
           </p>
         </div>
       </motion.div>
