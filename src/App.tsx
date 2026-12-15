@@ -7,7 +7,6 @@ import { KenBurnsBackdrop, type SceneMood } from './components/KenBurnsBackdrop'
 import { TouchTrailLayer } from './components/TouchTrailLayer';
 import { LockScreen } from './components/LockScreen';
 import { StoryProgressBar } from './components/StoryProgressBar';
-import { Act1MorningIntro } from './components/acts/Act1MorningIntro';
 import { Act1Pagoda } from './components/acts/Act1Pagoda';
 import { Act2Roses } from './components/acts/Act2Roses';
 import { Act3Cake } from './components/acts/Act3Cake';
@@ -15,7 +14,14 @@ import { Act4Present } from './components/acts/Act4Present';
 import { Act4Lanterns } from './components/acts/Act4Lanterns';
 import { Act5RoyalCard } from './components/acts/Act5RoyalCard';
 
-// 7 Unique Slides — zero duplicated illustrations
+// Lock Screen Cover (unique illustration — never repeated in the 6 Acts)
+const LOCK_COVER = {
+  sources: ['/images/0.jpeg', '/images/1.jpg'],
+  videoSrc: '/images/0.mp4',
+  objectPosition: '50% 22%',
+};
+
+// 6 Unique Acts — zero duplicated illustrations across Lock Screen + Acts 1..6
 const ACT_MEDIA: Array<{
   sources: string[];
   videoSrc: string;
@@ -25,18 +31,9 @@ const ACT_MEDIA: Array<{
   gradient: string;
 }> = [
   {
-    sources: ['/images/0.jpeg', '/images/1.jpg'],
-    videoSrc: '/images/1.mp4',
-    alt: 'Shwedagon Pagoda Morning Arrival',
-    mood: 'pagoda',
-    objectPosition: '50% 22%',
-    gradient:
-      'radial-gradient(circle at 50% 24%, rgba(245,208,118,0.34), rgba(180,83,9,0.2) 45%, #140307 100%)',
-  },
-  {
     sources: ['/images/pagoda_offering.jpg', '/images/pagoda_offering.jpeg', '/images/0.jpeg'],
     videoSrc: '/images/pagoda_offering.mp4',
-    alt: 'Offering Flowers at Shwedagon Pagoda',
+    alt: 'Shwedagon Pagoda Friday Corner Prayer',
     mood: 'pagoda',
     objectPosition: '50% 24%',
     gradient:
@@ -297,18 +294,18 @@ export function App() {
             className="absolute inset-0"
           >
             <KenBurnsBackdrop
-              sources={unlocked ? activeMedia.sources : ACT_MEDIA[0].sources}
-              videoSrc={unlocked ? activeMedia.videoSrc : ACT_MEDIA[0].videoSrc}
+              sources={unlocked ? activeMedia.sources : LOCK_COVER.sources}
+              videoSrc={unlocked ? activeMedia.videoSrc : LOCK_COVER.videoSrc}
               alt={unlocked ? activeMedia.alt : 'Romantic Birthday Cover'}
               mood={unlocked ? activeMedia.mood : 'lock'}
-              objectPosition={unlocked ? activeMedia.objectPosition : '50% 22%'}
+              objectPosition={unlocked ? activeMedia.objectPosition : LOCK_COVER.objectPosition}
               accentGradient={
                 unlocked
                   ? activeMedia.gradient
                   : 'radial-gradient(circle at 50% 28%, rgba(225,29,72,0.32), rgba(245,208,118,0.12) 48%, #140307 100%)'
               }
-              dimmed={unlocked && currentAct === 3 && cakeLighting.dimmed}
-              spotlight={unlocked && currentAct === 4 && presentSpotlight}
+              dimmed={unlocked && currentAct === 2 && cakeLighting.dimmed}
+              spotlight={unlocked && currentAct === 3 && presentSpotlight}
             />
           </motion.div>
         </AnimatePresence>
@@ -327,7 +324,7 @@ export function App() {
         />
 
         {/* Floating rose petals + golden stardust particles */}
-        <AtmosphereLayer intense={!unlocked || currentAct === 6} />
+        <AtmosphereLayer intense={!unlocked || currentAct === 5} />
 
         {/* Top Instagram-style 6-Segment Story Progress Bars & Controls */}
         {unlocked && (
@@ -371,45 +368,42 @@ export function App() {
               className={`relative h-full w-full ${uiHidden ? 'pointer-events-none' : ''}`}
             >
               {currentAct === 0 && (
-                <Act1MorningIntro texts={texts} onGoToOffering={() => goToAct(1)} />
+                <Act1Pagoda
+                  texts={texts}
+                  onComplete={() => goToAct(1)}
+                  onUserInteract={handleUserInteract}
+                />
               )}
               {currentAct === 1 && (
-                <Act1Pagoda
+                <Act2Roses
                   texts={texts}
                   onComplete={() => goToAct(2)}
                   onUserInteract={handleUserInteract}
                 />
               )}
               {currentAct === 2 && (
-                <Act2Roses
-                  texts={texts}
-                  onComplete={() => goToAct(3)}
-                  onUserInteract={handleUserInteract}
-                />
-              )}
-              {currentAct === 3 && (
                 <Act3Cake
                   texts={texts}
-                  onGoToPresent={() => goToAct(4)}
+                  onGoToPresent={() => goToAct(3)}
                   onUserInteract={handleUserInteract}
                   onLightingChange={setCakeLighting}
                 />
               )}
-              {currentAct === 4 && (
+              {currentAct === 3 && (
                 <Act4Present
                   texts={texts}
                   onUserInteract={handleUserInteract}
                   onSpotlight={() => setPresentSpotlight(true)}
                 />
               )}
-              {currentAct === 5 && (
+              {currentAct === 4 && (
                 <Act4Lanterns
                   texts={texts}
-                  onGoToRoyalCard={() => goToAct(6)}
+                  onGoToRoyalCard={() => goToAct(5)}
                   onUserInteract={handleUserInteract}
                 />
               )}
-              {currentAct === 6 && (
+              {currentAct === 5 && (
                 <Act5RoyalCard
                   texts={texts}
                   onReplay={() => {
