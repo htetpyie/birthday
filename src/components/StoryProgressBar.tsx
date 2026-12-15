@@ -67,7 +67,7 @@ export const StoryProgressBar: React.FC<StoryProgressBarProps> = ({
           }`}
         >
           {autoPlay ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-          <span className="font-cinzel tracking-wider">TikTok Auto-Play</span>
+          <span className="font-cinzel tracking-wider">Auto-Play</span>
         </button>
 
         {/* Photo Focus & Music Mute controls */}

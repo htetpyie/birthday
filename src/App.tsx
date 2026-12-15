@@ -392,6 +392,7 @@ export function App() {
               {currentAct === 3 && (
                 <Act4Present
                   texts={texts}
+                  onContinue={() => goToAct(4)}
                   onUserInteract={handleUserInteract}
                   onSpotlight={() => setPresentSpotlight(true)}
                 />

@@ -9,12 +9,14 @@ import { AnimeHeading } from '../AnimeHeading';
 
 interface Act4PresentProps {
   texts: StoryTexts;
+  onContinue: () => void;
   onUserInteract?: () => void;
   onSpotlight?: () => void;
 }
 
 export const Act4Present: React.FC<Act4PresentProps> = ({
   texts,
+  onContinue,
   onUserInteract,
   onSpotlight,
 }) => {
@@ -148,14 +150,21 @@ export const Act4Present: React.FC<Act4PresentProps> = ({
                 className="font-myanmar-serif mt-2 text-[14px] font-semibold leading-loose text-[#fff8f0]"
               />
 
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.78 }}
-                transition={{ delay: 4.5, duration: 0.8 }}
-                className="font-padauk mt-2.5 text-[11px] text-[#f5d076]"
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 4.0, duration: 0.7 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => {
+                  audioEngine.playSparkChime(1.2);
+                  onContinue();
+                }}
+                className="mt-3.5 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#f5d076]/60 bg-gradient-to-r from-[#9f1239]/85 via-[#e11d48]/85 to-[#9f1239]/85 px-5 py-2 font-padauk text-xs font-bold text-[#fff8f0] shadow-[0_0_22px_rgba(225,29,72,0.4)] transition hover:border-[#f5d076]"
               >
-                {texts.act4PresentSwipeHint}
-              </motion.p>
+                <Heart className="h-3.5 w-3.5 fill-[#fff3cf] text-[#fff3cf]" />
+                <span>{texts.act4PresentContinueButton}</span>
+              </motion.button>
             </motion.div>
           )}
         </AnimatePresence>
