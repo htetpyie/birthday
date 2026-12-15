@@ -136,6 +136,58 @@ export const Act3Cake: React.FC<Act3CakeProps> = ({
       className="relative z-20 flex h-full w-full flex-col justify-between px-4 pt-20 pb-5"
       onClick={(e) => e.stopPropagation()}
     >
+      {/* Interactive Candle Halo & Smoke anchored directly over the real candle in cake.jpg */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <AnimatePresence>
+          {candleLit ? (
+            <motion.button
+              key="real-candle-halo"
+              type="button"
+              onClick={extinguishCandle}
+              aria-label="Tap candle flame to blow out"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, scale: 0.4 }}
+              transition={{ duration: 0.35 }}
+              className="pointer-events-auto absolute top-[60%] left-[60.5%] h-20 w-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full focus:outline-none"
+            >
+              <span
+                className="animate-flame block h-full w-full rounded-full mix-blend-screen transition-transform duration-150"
+                style={{
+                  transform: `scale(${1 + blowLevel * 0.45})`,
+                  background:
+                    'radial-gradient(circle, rgba(255,248,240,0.85) 0%, rgba(245,208,118,0.55) 36%, rgba(225,29,72,0.14) 68%, transparent 100%)',
+                }}
+              />
+            </motion.button>
+          ) : (
+            <div
+              key="real-candle-smoke"
+              className="absolute top-[59%] left-[60.5%] -translate-x-1/2 -translate-y-1/2"
+            >
+              {[0, 1, 2, 3].map((wisp) => (
+                <motion.span
+                  key={wisp}
+                  initial={{ x: 0, y: 0, opacity: 0.82, scale: 0.45 }}
+                  animate={{
+                    x: (wisp % 2 === 0 ? 1 : -1) * (10 + wisp * 7),
+                    y: -95 - wisp * 18,
+                    opacity: 0,
+                    scale: 2.6,
+                  }}
+                  transition={{
+                    duration: 2.1 + wisp * 0.15,
+                    delay: wisp * 0.18,
+                    ease: 'easeOut',
+                  }}
+                  className="absolute h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fff8f0]/45 blur-md"
+                />
+              ))}
+            </div>
+          )}
+        </AnimatePresence>
+      </div>
+
       {/* Open upper-middle zone — keeps her wish-making face & the illustrated birthday cake 100% clear */}
       <div className="flex-1" />
 
@@ -208,27 +260,7 @@ export const Act3Cake: React.FC<Act3CakeProps> = ({
               )}
             </motion.div>
           ) : (
-            <motion.div
-              key="candle-out"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="pointer-events-none flex gap-3 pt-1"
-            >
-              {[0, 1, 2].map((wisp) => (
-                <motion.span
-                  key={wisp}
-                  initial={{ y: 10, opacity: 0.8, scale: 0.6 }}
-                  animate={{
-                    y: -65,
-                    x: (wisp - 1) * 18,
-                    opacity: 0,
-                    scale: 2.3,
-                  }}
-                  transition={{ duration: 2.2, delay: wisp * 0.2, ease: 'easeOut' }}
-                  className="h-5 w-5 rounded-full bg-[#fff8f0]/40 blur-md"
-                />
-              ))}
-            </motion.div>
+            <div key="candle-out" className="h-2" />
           )}
         </AnimatePresence>
       </div>

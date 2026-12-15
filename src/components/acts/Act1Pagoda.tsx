@@ -77,7 +77,7 @@ export const Act1Pagoda: React.FC<Act1PagodaProps> = ({
 
   return (
     <div className="relative z-20 flex h-full w-full flex-col justify-between px-4 pt-20 pb-5">
-      {/* Rising Golden Prayer Sparks Layer */}
+      {/* Rising Golden Prayer Sparks anchored to the Friday Corner shrine */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <AnimatePresence>
           {sparks.map((spark) => (
@@ -86,14 +86,14 @@ export const Act1Pagoda: React.FC<Act1PagodaProps> = ({
               initial={{
                 opacity: 0,
                 scale: 0.4,
-                x: `calc(50% + ${spark.xOffset * 0.35}px)`,
-                y: '78dvh',
+                x: `calc(50% + ${spark.xOffset * 0.28}px)`,
+                y: '58dvh',
               }}
               animate={{
                 opacity: [0, 1, 0.95, 0],
                 scale: [0.5, 1.35, 0.8],
-                x: `calc(50% + ${spark.xOffset + spark.drift}px)`,
-                y: '12dvh',
+                x: `calc(50% + ${spark.xOffset * 0.65 + spark.drift}px)`,
+                y: '10dvh',
               }}
               exit={{ opacity: 0 }}
               transition={{ duration: spark.duration, ease: [0.22, 1, 0.36, 1] }}
@@ -109,16 +109,16 @@ export const Act1Pagoda: React.FC<Act1PagodaProps> = ({
           ))}
         </AnimatePresence>
 
-        {/* Golden pagoda radiance glow */}
+        {/* Golden pagoda radiance glow over Shwedagon spire */}
         <motion.div
           key={auraBurst}
           initial={{ opacity: offerCount > 0 ? 0.55 : 0, scale: 0.8 }}
           animate={{ opacity: 0, scale: 1.5 }}
           transition={{ duration: 1.4, ease: 'easeOut' }}
-          className="absolute top-12 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full"
+          className="absolute top-[18%] left-1/2 h-56 w-56 -translate-x-1/2 rounded-full"
           style={{
             background:
-              'radial-gradient(circle, rgba(245,208,118,0.45) 0%, rgba(245,208,118,0.08) 55%, transparent 72%)',
+              'radial-gradient(circle, rgba(245,208,118,0.48) 0%, rgba(245,208,118,0.08) 55%, transparent 72%)',
           }}
         />
       </div>

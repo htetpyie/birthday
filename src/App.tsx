@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { STORY_TEXTS } from './types/story';
 import { audioEngine } from './utils/audioEngine';
-import { AtmosphereLayer } from './components/AtmosphereLayer';
+import { AtmosphereLayer, type TimeOfDay } from './components/AtmosphereLayer';
 import { KenBurnsBackdrop, type SceneMood } from './components/KenBurnsBackdrop';
 import { TouchTrailLayer } from './components/TouchTrailLayer';
 import { LockScreen } from './components/LockScreen';
@@ -80,11 +80,13 @@ const ACT_MEDIA: Array<{
     videoSrc: '/images/5.mp4',
     alt: 'Royal Birthday Card Finale',
     mood: 'royal',
-    objectPosition: '50% 22%',
+    objectPosition: '50% 8%',
     gradient:
       'radial-gradient(circle at 50% 25%, rgba(245,208,118,0.32), rgba(159,18,57,0.28) 50%, #140307 100%)',
   },
 ];
+
+const CAKE_BLOWN_SOURCES = ['/images/cake_blown.jpg', '/images/cake.jpg'];
 
 const AUTO_PLAY_DURATION_MS = 9500;
 const TOTAL_ACTS = ACT_MEDIA.length; // 6 acts
@@ -107,13 +109,15 @@ export function App() {
   const autoPlayStartRef = useRef<number>(Date.now());
   const pauseUntilRef = useRef<number>(0);
 
-  // Silently preload all 7 anime illustrations & check bundled audio behind the Lock Screen
+  // Silently preload all illustrations (including blown-out cake) & check bundled audio behind the Lock Screen
   useEffect(() => {
     void audioEngine.initBundledAudio();
-    ACT_MEDIA.forEach((media) => {
-      const img = new Image();
-      img.src = media.sources[0];
-    });
+    [...ACT_MEDIA.map((m) => m.sources[0]), LOCK_COVER.sources[0], CAKE_BLOWN_SOURCES[0]].forEach(
+      (src) => {
+        const img = new Image();
+        img.src = src;
+      }
+    );
   }, []);
 
   const handleToggleMute = useCallback(() => {
@@ -174,8 +178,9 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!unlocked || !autoPlay) {
-      if (!autoPlay) setActProgress(1);
+    // Protect Act 4 (Mystery Present real-life gift moment) from Auto-Play skipping
+    if (!unlocked || !autoPlay || currentAct === 3) {
+      if (!autoPlay || currentAct === 3) setActProgress(1);
       return;
     }
 
@@ -258,6 +263,19 @@ export function App() {
 
   const uiHidden = photoFocus || holdPaused;
   const activeMedia = ACT_MEDIA[currentAct];
+  const timeOfDay: TimeOfDay = !unlocked || currentAct === 0
+    ? 'morning'
+    : currentAct === 1
+      ? 'afternoon'
+      : currentAct === 2 || currentAct === 3
+        ? 'candle'
+        : 'night';
+
+  const activeBgSources = !unlocked
+    ? LOCK_COVER.sources
+    : currentAct === 2 && cakeLighting.dimmed
+      ? CAKE_BLOWN_SOURCES
+      : activeMedia.sources;
 
   return (
     <main className="relative flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#0c0204]">
@@ -294,8 +312,14 @@ export function App() {
             className="absolute inset-0"
           >
             <KenBurnsBackdrop
-              sources={unlocked ? activeMedia.sources : LOCK_COVER.sources}
-              videoSrc={unlocked ? activeMedia.videoSrc : LOCK_COVER.videoSrc}
+              sources={activeBgSources}
+              videoSrc={
+                !unlocked
+                  ? LOCK_COVER.videoSrc
+                  : currentAct === 2 && cakeLighting.dimmed
+                    ? undefined
+                    : activeMedia.videoSrc
+              }
               alt={unlocked ? activeMedia.alt : 'Romantic Birthday Cover'}
               mood={unlocked ? activeMedia.mood : 'lock'}
               objectPosition={unlocked ? activeMedia.objectPosition : LOCK_COVER.objectPosition}
@@ -323,8 +347,8 @@ export function App() {
           }}
         />
 
-        {/* Floating rose petals + golden stardust particles */}
-        <AtmosphereLayer intense={!unlocked || currentAct === 5} />
+        {/* Sunrise-to-midnight floating petals + golden stardust particles */}
+        <AtmosphereLayer intense={!unlocked || currentAct === 5} timeOfDay={timeOfDay} />
 
         {/* Top Instagram-style 6-Segment Story Progress Bars & Controls */}
         {unlocked && (

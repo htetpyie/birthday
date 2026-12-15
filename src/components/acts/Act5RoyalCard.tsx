@@ -44,60 +44,53 @@ export const Act5RoyalCard: React.FC<Act5RoyalCardProps> = ({ texts, onReplay })
 
   return (
     <div
-      className="relative z-20 flex h-full w-full flex-col items-center justify-end px-4 pt-20 pb-5"
+      className="relative z-20 flex h-full w-full flex-col items-center justify-end px-4 pt-16 pb-4"
       onClick={(e) => e.stopPropagation()}
     >
-      {/* Ornate Royal Gold Birthday Card docked gracefully in the lower half so faces stay visible above */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.94, y: 24 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-        className="velvet-glass relative w-full rounded-[26px] border-[#f5d076]/55 p-4.5 text-center shadow-[0_0_50px_rgba(245,208,118,0.22)]"
-      >
-        {/* Inner Royal Gold Filigree Frame */}
-        <div className="pointer-events-none absolute inset-2 rounded-[18px] border border-[#f5d076]/28" />
+      {/* Wide open upper half — keeps both of your faces & embrace in royal.jpg 100% crystal-clear */}
+      <div className="flex-1" />
 
-        {/* Corner Sparkle Accents */}
-        <Sparkles className="pointer-events-none absolute top-3.5 left-3.5 h-3 w-3 text-[#f5d076]/70" />
-        <Sparkles className="pointer-events-none absolute top-3.5 right-3.5 h-3 w-3 text-[#f5d076]/70" />
-        <Sparkles className="pointer-events-none absolute bottom-3.5 left-3.5 h-3 w-3 text-[#f5d076]/70" />
-        <Sparkles className="pointer-events-none absolute bottom-3.5 right-3.5 h-3 w-3 text-[#f5d076]/70" />
+      {/* Sleek, ultra-translucent lower Royal Birthday Card */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+        className="relative w-full rounded-[24px] border border-[#f5d076]/45 bg-[#140307]/58 px-4 py-3.5 text-center shadow-[0_12px_40px_rgba(0,0,0,0.55),0_0_32px_rgba(245,208,118,0.16)] backdrop-blur-md"
+      >
+        {/* Delicate Inner Royal Gold Filigree */}
+        <div className="pointer-events-none absolute inset-1.5 rounded-[18px] border border-[#f5d076]/22" />
 
         <div className="relative z-10 flex flex-col items-center">
-          {/* Date */}
-          <span className="font-cinzel inline-flex items-center gap-2 rounded-full border border-[#f5d076]/40 bg-[#140307]/75 px-3.5 py-0.5 text-[10px] font-semibold tracking-[0.26em] text-[#f5d076]">
-            {texts.date}
-          </span>
-
-          {/* Royal Heading */}
-          <AnimeHeading className="font-myanmar-serif text-gold-shimmer mt-2 text-lg font-bold">
-            {texts.act5Heading}
-          </AnimeHeading>
-
-          {/* Honoree Name */}
-          <p className="font-myanmar-serif mt-0.5 text-sm font-semibold text-[#fff8f0]">
-            {texts.act5Name}
-          </p>
-          <p className="font-cinzel text-[9px] tracking-[0.26em] text-[#f5d076]/80">
-            {texts.honoreeEn}
-          </p>
-
-          {/* Ornamental Divider */}
-          <div className="my-2.5 flex w-full items-center justify-center gap-3">
-            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#f5d076]/55" />
-            <Heart className="h-3.5 w-3.5 fill-[#e11d48] text-[#e11d48]" />
-            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#f5d076]/55" />
+          {/* Compact Date & Honoree Header */}
+          <div className="flex items-center gap-1.5 text-[#f5d076]">
+            <Sparkles className="h-3 w-3 opacity-80" />
+            <span className="font-cinzel text-[9.5px] font-semibold tracking-[0.26em]">
+              {texts.date} • {texts.honoreeEn}
+            </span>
+            <Sparkles className="h-3 w-3 opacity-80" />
           </div>
 
-          {/* Anime-style Burmese Love Letter */}
+          {/* Royal Heading + Name */}
+          <AnimeHeading className="font-myanmar-serif text-gold-shimmer mt-1 text-base font-bold">
+            {texts.act5Heading} — {texts.act5Name}
+          </AnimeHeading>
+
+          {/* Subtle Divider */}
+          <div className="my-1.5 flex w-4/5 items-center justify-center gap-2.5">
+            <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#f5d076]/45" />
+            <Heart className="h-3 w-3 fill-[#e11d48] text-[#e11d48]" />
+            <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#f5d076]/45" />
+          </div>
+
+          {/* Heartfelt "Together on Your Birthday" Burmese Letter */}
           <AnimeSubtitle
             text={texts.act5Letter}
             delayStart={0.2}
-            className="font-padauk text-[12.5px] leading-relaxed text-[#fff8f0]/92"
+            className="font-padauk text-[12px] leading-relaxed text-[#fff8f0]/95 [text-shadow:0_1px_8px_rgba(14,2,5,0.85)]"
           />
 
           {/* Signature */}
-          <p className="font-myanmar-serif mt-2 text-xs font-medium text-[#f5d076]">
+          <p className="font-myanmar-serif mt-1.5 text-[11.5px] font-medium text-[#f5d076]">
             — {texts.act5Signature} —
           </p>
 
@@ -106,10 +99,10 @@ export const Act5RoyalCard: React.FC<Act5RoyalCardProps> = ({ texts, onReplay })
             <button
               type="button"
               onClick={handleVoiceToggle}
-              className={`mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border px-3.5 py-2 font-padauk text-[11.5px] transition active:scale-95 ${
+              className={`mt-2.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border px-3.5 py-1.5 font-padauk text-[11px] transition active:scale-95 ${
                 voicePlaying
                   ? 'border-[#f5d076] bg-[#f5d076]/20 text-[#fff8f0] shadow-[0_0_20px_rgba(245,208,118,0.35)]'
-                  : 'border-[#f5d076]/45 bg-[#140307]/70 text-[#f5d076] hover:border-[#f5d076]/75'
+                  : 'border-[#f5d076]/45 bg-[#140307]/65 text-[#f5d076] hover:border-[#f5d076]/75'
               }`}
             >
               {voicePlaying ? (
@@ -127,7 +120,7 @@ export const Act5RoyalCard: React.FC<Act5RoyalCardProps> = ({ texts, onReplay })
           )}
 
           {/* Keepsake Save Card + Replay Actions */}
-          <div className="mt-3 flex w-full items-center gap-2">
+          <div className="mt-2.5 flex w-full items-center gap-2">
             <button
               type="button"
               disabled={savingCard}
@@ -139,7 +132,7 @@ export const Act5RoyalCard: React.FC<Act5RoyalCardProps> = ({ texts, onReplay })
                   setSavingCard(false);
                 }
               }}
-              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#f5d076]/60 bg-gradient-to-r from-[#9f1239]/85 via-[#e11d48]/85 to-[#9f1239]/85 px-3.5 py-2.5 font-padauk text-xs font-bold text-[#fff8f0] shadow-[0_0_20px_rgba(225,29,72,0.38)] transition active:scale-95 disabled:opacity-60"
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#f5d076]/60 bg-gradient-to-r from-[#9f1239]/85 via-[#e11d48]/85 to-[#9f1239]/85 px-3.5 py-2 font-padauk text-[11.5px] font-bold text-[#fff8f0] shadow-[0_0_18px_rgba(225,29,72,0.38)] transition active:scale-95 disabled:opacity-60"
             >
               <Download className="h-3.5 w-3.5 text-[#fff3cf]" />
               <span>{savingCard ? '...' : texts.act5SaveCardButton}</span>
@@ -148,7 +141,7 @@ export const Act5RoyalCard: React.FC<Act5RoyalCardProps> = ({ texts, onReplay })
             <button
               type="button"
               onClick={onReplay}
-              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#f5d076]/35 bg-[#140307]/80 px-3.5 py-2.5 font-padauk text-xs text-[#f5d076] transition hover:border-[#f5d076]/70 active:scale-95"
+              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#f5d076]/35 bg-[#140307]/75 px-3.5 py-2 font-padauk text-[11.5px] text-[#f5d076] transition hover:border-[#f5d076]/70 active:scale-95"
               aria-label="Replay story from the beginning"
             >
               <RotateCcw className="h-3.5 w-3.5" />

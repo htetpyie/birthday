@@ -1,10 +1,16 @@
 import React, { useMemo } from 'react';
 
+export type TimeOfDay = 'morning' | 'afternoon' | 'candle' | 'night';
+
 interface AtmosphereLayerProps {
   intense?: boolean;
+  timeOfDay?: TimeOfDay;
 }
 
-export const AtmosphereLayer: React.FC<AtmosphereLayerProps> = ({ intense = false }) => {
+export const AtmosphereLayer: React.FC<AtmosphereLayerProps> = ({
+  intense = false,
+  timeOfDay = 'morning',
+}) => {
   const petals = useMemo(
     () =>
       Array.from({ length: intense ? 14 : 10 }, (_, i) => ({
@@ -36,12 +42,18 @@ export const AtmosphereLayer: React.FC<AtmosphereLayerProps> = ({ intense = fals
 
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden z-10">
-      {/* Subtle golden & crimson radial glow */}
+      {/* Sunrise-to-Midnight ambient light wash */}
       <div
-        className="absolute inset-0 opacity-60"
+        className="absolute inset-0 opacity-60 transition-all duration-1000"
         style={{
           background:
-            'radial-gradient(circle at 50% 18%, rgba(245, 208, 118, 0.14), transparent 52%), radial-gradient(circle at 50% 90%, rgba(225, 29, 72, 0.18), transparent 58%)',
+            timeOfDay === 'morning'
+              ? 'radial-gradient(circle at 30% 14%, rgba(255, 243, 207, 0.18), transparent 52%), radial-gradient(circle at 50% 92%, rgba(245, 208, 118, 0.14), transparent 58%)'
+              : timeOfDay === 'afternoon'
+                ? 'radial-gradient(circle at 75% 18%, rgba(245, 208, 118, 0.16), transparent 50%), radial-gradient(circle at 50% 90%, rgba(225, 29, 72, 0.16), transparent 58%)'
+                : timeOfDay === 'candle'
+                  ? 'radial-gradient(circle at 55% 58%, rgba(245, 208, 118, 0.15), transparent 48%), radial-gradient(circle at 50% 92%, rgba(225, 29, 72, 0.2), transparent 58%)'
+                  : 'radial-gradient(circle at 50% 18%, rgba(245, 208, 118, 0.14), transparent 52%), radial-gradient(circle at 50% 90%, rgba(225, 29, 72, 0.18), transparent 58%)',
         }}
       />
 
@@ -92,9 +104,9 @@ export const AtmosphereLayer: React.FC<AtmosphereLayerProps> = ({ intense = fals
           />
           <defs>
             <linearGradient id="petalGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#fb7185" />
-              <stop offset="55%" stopColor="#e11d48" />
-              <stop offset="100%" stopColor="#881337" />
+              <stop offset="0%" stopColor={timeOfDay === 'morning' ? '#fef3c7' : '#fb7185'} />
+              <stop offset="55%" stopColor={timeOfDay === 'morning' ? '#f5d076' : '#e11d48'} />
+              <stop offset="100%" stopColor={timeOfDay === 'morning' ? '#b45309' : '#881337'} />
             </linearGradient>
           </defs>
         </svg>
