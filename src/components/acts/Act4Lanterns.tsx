@@ -185,34 +185,34 @@ export const Act4Lanterns: React.FC<Act4LanternsProps> = ({
         </AnimatePresence>
       </div>
 
-      {/* Top badge + lantern counter */}
-      <div className="flex flex-col items-center gap-1.5 text-center">
-        <span className="font-cinzel inline-block rounded-full border border-[#f5d076]/30 bg-[#140307]/60 px-3.5 py-1 text-[10px] tracking-[0.24em] text-[#f5d076] backdrop-blur-md">
-          {texts.act4Label}
-        </span>
-        <span className="font-cinzel rounded-full border border-[#f5d076]/25 bg-[#140307]/60 px-3 py-0.5 text-[10px] tracking-widest text-[#fff3cf]">
+      {/* Subtle lantern counter only (no ACT title over the starry sky) */}
+      <div className="flex justify-center">
+        <span className="font-cinzel rounded-full border border-[#f5d076]/25 bg-[#140307]/55 px-3 py-0.5 text-[10px] tracking-widest text-[#fff3cf] backdrop-blur-md">
           🏮 {Math.min(releasedCount, REQUIRED_LANTERNS)} / {REQUIRED_LANTERNS}
         </span>
       </div>
 
-      {/* Bottom sleek story card + custom wish input & lantern release */}
+      {/* Borderless Anime-Cinema Subtitle + Compact Custom Wish Bar */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.65 }}
+        transition={{ duration: 0.6 }}
         onClick={(e) => e.stopPropagation()}
-        className="velvet-glass relative z-30 rounded-3xl p-4 text-center"
+        className="relative z-30 flex flex-col items-center text-center"
       >
-        <AnimeHeading className="font-myanmar-serif text-gold-shimmer text-base font-bold">
+        <AnimeHeading className="font-myanmar-serif text-gold-shimmer text-lg font-bold">
           {texts.act4Title}
         </AnimeHeading>
         <AnimeSubtitle
           text={texts.act4Body}
-          className="font-padauk mt-1.5 text-[12.5px] leading-relaxed text-[#fff8f0]/92"
+          className="font-padauk mt-1 max-w-[340px] text-[13px] text-[#fff8f0]/95 [text-shadow:0_2px_12px_rgba(14,2,5,0.95)]"
         />
 
-        {/* Custom Wish Input + Release Button */}
-        <form onSubmit={handleSubmitWish} className="mt-3 flex items-center gap-2">
+        {/* Custom Wish Input + Release Pill */}
+        <form
+          onSubmit={handleSubmitWish}
+          className="mt-3 flex w-full max-w-[330px] items-center gap-2"
+        >
           <input
             type="text"
             value={customWish}
@@ -222,11 +222,11 @@ export const Act4Lanterns: React.FC<Act4LanternsProps> = ({
             }}
             placeholder={texts.act4WishInputPlaceholder}
             maxLength={36}
-            className="min-w-0 flex-1 rounded-2xl border border-[#f5d076]/35 bg-[#140307]/75 px-3 py-2 font-padauk text-xs text-[#fff8f0] placeholder:text-[#fff8f0]/45 focus:border-[#f5d076] focus:outline-none select-text"
+            className="min-w-0 flex-1 rounded-full border border-[#f5d076]/45 bg-[#140307]/68 px-4 py-2 font-padauk text-xs text-[#fff8f0] placeholder:text-[#fff8f0]/55 backdrop-blur-md focus:border-[#f5d076] focus:outline-none select-text"
           />
           <button
             type="submit"
-            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-[#f5d076]/60 bg-gradient-to-r from-[#b45309]/80 via-[#d97706]/85 to-[#b45309]/80 px-3.5 py-2 font-padauk text-xs font-bold text-[#fff8f0] shadow-[0_0_20px_rgba(245,208,118,0.3)] transition active:scale-95"
+            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#f5d076]/65 bg-gradient-to-r from-[#b45309]/85 via-[#d97706]/90 to-[#b45309]/85 px-4 py-2 font-padauk text-xs font-bold text-[#fff8f0] shadow-[0_6px_22px_rgba(0,0,0,0.45),0_0_18px_rgba(245,208,118,0.3)] backdrop-blur-md transition active:scale-95"
           >
             <Sparkles className="h-3.5 w-3.5 text-[#fff3cf]" />
             <span>{texts.act4ReleaseButton}</span>

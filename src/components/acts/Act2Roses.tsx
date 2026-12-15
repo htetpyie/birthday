@@ -19,10 +19,10 @@ interface PetalBurst {
   y: number;
 }
 
-const TOTAL_ROSES = 12;
+const TOTAL_ROSES = 9;
 
 const RoseSvg: React.FC<{ index: number }> = ({ index }) => (
-  <svg viewBox="0 0 48 48" className="h-10 w-10 drop-shadow-[0_4px_10px_rgba(225,29,72,0.65)]">
+  <svg viewBox="0 0 48 48" className="h-8 w-8 drop-shadow-[0_3px_8px_rgba(225,29,72,0.75)]">
     {/* Stem & leaves */}
     <path
       d="M24 27 C24 34 23 40 24 45"
@@ -150,46 +150,51 @@ export const Act2Roses: React.FC<Act2RosesProps> = ({
         </AnimatePresence>
       </div>
 
-      {/* Top badge + Counter */}
-      <div className="flex flex-col items-center gap-2 text-center">
-        <span className="font-cinzel inline-block rounded-full border border-[#f5d076]/30 bg-[#140307]/60 px-3.5 py-1 text-[10px] tracking-[0.24em] text-[#f5d076] backdrop-blur-md">
-          {texts.act2Label}
-        </span>
-
+      {/* Subtle rose counter tucked cleanly below top bar (no ACT title over photo) */}
+      <div className="flex justify-center">
         <motion.div
           key={bloomedCount}
           initial={{ scale: 0.9 }}
           animate={{ scale: 1 }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#e11d48]/45 bg-[#140307]/75 px-3.5 py-1 text-xs text-[#fff8f0]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#e11d48]/45 bg-[#140307]/65 px-3 py-0.5 text-xs text-[#fff8f0] backdrop-blur-md"
         >
-          <Heart className="h-3.5 w-3.5 fill-[#e11d48] text-[#e11d48]" />
-          <span className="font-cinzel tracking-wider text-[#f5d076]">
+          <Heart className="h-3 w-3 fill-[#e11d48] text-[#e11d48]" />
+          <span className="font-cinzel text-[11px] tracking-wider text-[#f5d076]">
             {bloomedCount} / {TOTAL_ROSES}
           </span>
-          <span className="font-padauk text-[11px] text-[#fff8f0]/80">
+          <span className="font-padauk text-[10.5px] text-[#fff8f0]/85">
             {texts.act2CounterLabel}
           </span>
         </motion.div>
       </div>
 
-      {/* Open middle zone keeps the couple's faces 100% visible */}
+      {/* Open middle zone keeps the couple's faces & coffee shop roses 100% visible */}
       <div className="flex-1" />
 
-      {/* Lower dock: Compact 6x2 Blooming Rose Garland + Sleek Story Card */}
-      <div className="relative z-30 flex flex-col gap-2.5">
-        <div className="mx-auto grid grid-cols-6 gap-2 rounded-2xl border border-[#f5d076]/20 bg-[#140307]/45 px-3 py-2 backdrop-blur-md">
+      {/* Borderless Anime-Cinema Subtitle + Single-Row Floating 9 Roses */}
+      <div className="relative z-30 flex flex-col items-center gap-2.5 text-center">
+        <AnimeHeading className="font-myanmar-serif text-gold-shimmer text-lg font-bold">
+          {texts.act2Title}
+        </AnimeHeading>
+        <AnimeSubtitle
+          text={texts.act2Body}
+          className="font-padauk max-w-[340px] text-[13px] text-[#fff8f0]/95 [text-shadow:0_2px_12px_rgba(14,2,5,0.95)]"
+        />
+
+        {/* Single sleek floating row of 9 Eternal Roses */}
+        <div className="flex items-center justify-center gap-1 py-0.5">
           {Array.from({ length: TOTAL_ROSES }).map((_, idx) => {
             const isBloomed = idx < bloomedCount;
             return (
               <div
                 key={idx}
-                className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#f5d076]/15 bg-[#140307]/40"
+                className="relative flex h-8 w-8 items-center justify-center rounded-full border border-[#f5d076]/25 bg-[#140307]/45 backdrop-blur-sm"
               >
                 <AnimatePresence>
                   {isBloomed ? (
                     <motion.div
                       initial={{ scale: 0, rotate: -35, opacity: 0 }}
-                      animate={{ scale: 0.86, rotate: (idx % 2 === 0 ? 1 : -1) * 6, opacity: 1 }}
+                      animate={{ scale: 1, rotate: (idx % 2 === 0 ? 1 : -1) * 6, opacity: 1 }}
                       transition={{
                         type: 'spring',
                         stiffness: 340,
@@ -199,7 +204,7 @@ export const Act2Roses: React.FC<Act2RosesProps> = ({
                       <RoseSvg index={idx} />
                     </motion.div>
                   ) : (
-                    <span className="font-cinzel text-[9px] text-[#f5d076]/40">
+                    <span className="font-cinzel text-[9px] text-[#f5d076]/55">
                       {idx + 1}
                     </span>
                   )}
@@ -209,44 +214,26 @@ export const Act2Roses: React.FC<Act2RosesProps> = ({
           })}
         </div>
 
-        {/* Bottom sleek story card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65 }}
-          className="velvet-glass rounded-3xl p-4 text-center"
-        >
-          <AnimeHeading className="font-myanmar-serif text-gold-shimmer text-base font-bold">
-            {texts.act2Title}
-          </AnimeHeading>
-          <AnimeSubtitle
-            text={texts.act2Body}
-            className="font-padauk mt-1.5 text-[12.5px] leading-relaxed text-[#fff8f0]/92"
-          />
-
-          <div className="mt-3">
-            {bloomedCount < TOTAL_ROSES ? (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  bloomNextRose();
-                }}
-                className="w-full cursor-pointer rounded-2xl border border-[#e11d48]/60 bg-gradient-to-r from-[#9f1239]/85 via-[#e11d48]/85 to-[#9f1239]/85 px-4 py-2.5 font-padauk text-xs text-[#fff8f0] shadow-[0_0_24px_rgba(225,29,72,0.4)] transition active:scale-95"
-              >
-                {texts.act2TapPrompt} ({bloomedCount}/{TOTAL_ROSES}) 🌹
-              </button>
-            ) : (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.94 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="rounded-2xl border border-[#f5d076]/50 bg-[#f5d076]/12 px-4 py-2.5 font-padauk text-xs text-[#f5d076]"
-              >
-                {texts.act2CompleteNote}
-              </motion.div>
-            )}
-          </div>
-        </motion.div>
+        {bloomedCount < TOTAL_ROSES ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              bloomNextRose();
+            }}
+            className="w-full max-w-[300px] cursor-pointer rounded-full border border-[#e11d48]/70 bg-gradient-to-r from-[#9f1239]/85 via-[#e11d48]/85 to-[#9f1239]/85 px-4 py-2.5 font-padauk text-xs text-[#fff8f0] shadow-[0_6px_24px_rgba(0,0,0,0.45),0_0_20px_rgba(225,29,72,0.4)] backdrop-blur-md transition active:scale-95"
+          >
+            {texts.act2TapPrompt} ({bloomedCount}/{TOTAL_ROSES}) 🌹
+          </button>
+        ) : (
+          <motion.p
+            initial={{ opacity: 0, scale: 0.94 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="rounded-full border border-[#f5d076]/55 bg-[#140307]/65 px-4 py-2 font-padauk text-xs text-[#f5d076] backdrop-blur-md"
+          >
+            {texts.act2CompleteNote}
+          </motion.p>
+        )}
       </div>
     </div>
   );

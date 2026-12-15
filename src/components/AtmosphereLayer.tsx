@@ -100,12 +100,12 @@ export const AtmosphereLayer: React.FC<AtmosphereLayerProps> = ({ intense = fals
         </svg>
       ))}
 
-      {/* Face-safe cinema vignette (crystal clear middle zone for faces) */}
+      {/* Ultra-clean anime cinema bottom scrim (upper 70% crystal-clear for faces & artwork) */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, rgba(20,3,7,0.68) 0%, rgba(20,3,7,0.06) 20%, rgba(20,3,7,0) 48%, rgba(20,3,7,0.16) 64%, rgba(20,3,7,0.88) 100%)',
+            'linear-gradient(180deg, rgba(20,3,7,0.52) 0%, rgba(20,3,7,0) 16%, rgba(20,3,7,0) 62%, rgba(20,3,7,0.55) 79%, rgba(20,3,7,0.92) 100%)',
         }}
       />
     </div>

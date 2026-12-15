@@ -123,36 +123,29 @@ export const Act1Pagoda: React.FC<Act1PagodaProps> = ({
         />
       </div>
 
-      {/* Top poetic label */}
-      <motion.div
-        initial={{ opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="text-center"
-      >
-        <span className="font-cinzel inline-block rounded-full border border-[#f5d076]/30 bg-[#140307]/60 px-3.5 py-1 text-[10px] tracking-[0.24em] text-[#f5d076] backdrop-blur-md">
-          {texts.act1Label}
-        </span>
-      </motion.div>
+      {/* Open upper area — keeps Shwedagon & your faces 100% uncluttered */}
+      <div className="flex-1" />
 
-      {/* Bottom sleek velvet story card + interactive drag/tap offering button */}
+      {/* Borderless anime-cinema subtitle + floating offering pill */}
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.1 }}
-        className="velvet-glass relative z-30 rounded-3xl p-4 text-center"
+        transition={{ duration: 0.65, delay: 0.1 }}
+        className="relative z-30 flex flex-col items-center px-1 text-center"
         onClick={(e) => e.stopPropagation()}
       >
-        <AnimeHeading className="font-myanmar-serif text-gold-shimmer text-base font-bold">
+        <AnimeHeading
+          className="font-myanmar-serif text-gold-shimmer text-lg font-bold"
+        >
           {texts.act1Title}
         </AnimeHeading>
         <AnimeSubtitle
           text={texts.act1Body}
-          className="font-padauk mt-1.5 text-[12.5px] leading-relaxed text-[#fff8f0]/92"
+          className="font-padauk mt-1 max-w-[340px] text-[13px] text-[#fff8f0]/95 [text-shadow:0_2px_12px_rgba(14,2,5,0.95)]"
         />
 
-        {/* Interactive Tap or Drag Upward Offering Button */}
-        <div className="mt-3 flex flex-col items-center gap-1.5">
+        {/* Interactive Tap or Drag Upward Offering Pill */}
+        <div className="mt-3.5 flex w-full max-w-[310px] flex-col items-center gap-1.5">
           <motion.button
             type="button"
             drag="y"
@@ -162,22 +155,22 @@ export const Act1Pagoda: React.FC<Act1PagodaProps> = ({
             onDragEnd={handleDragEnd}
             onClick={launchPrayerSparks}
             whileTap={{ scale: 0.96 }}
-            className="group relative flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#f5d076]/55 bg-gradient-to-r from-[#881337]/80 via-[#b91c48]/80 to-[#881337]/80 px-3.5 py-2.5 text-sm font-medium text-[#fff8f0] shadow-[0_0_24px_rgba(245,208,118,0.28)] transition hover:border-[#f5d076] touch-none"
+            className="group relative flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#f5d076]/60 bg-gradient-to-r from-[#881337]/85 via-[#b91c48]/85 to-[#881337]/85 px-4 py-2.5 text-xs font-medium text-[#fff8f0] shadow-[0_6px_26px_rgba(0,0,0,0.45),0_0_20px_rgba(245,208,118,0.28)] backdrop-blur-md transition hover:border-[#f5d076] touch-none"
           >
             <motion.span
-              animate={{ y: [0, -4, 0] }}
+              animate={{ y: [0, -3, 0] }}
               transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-[#f5d076]/20 text-[#f5d076]"
+              className="flex h-6 w-6 items-center justify-center rounded-full bg-[#f5d076]/20 text-[#f5d076]"
             >
-              <ArrowUp className="h-4 w-4" />
+              <ArrowUp className="h-3.5 w-3.5" />
             </motion.span>
-            <span className="font-padauk text-[13px] leading-snug text-[#fff8f0]">
+            <span className="font-padauk text-[12.5px] leading-snug text-[#fff8f0]">
               {texts.act1Button}
             </span>
-            <Sparkles className="h-4 w-4 text-[#f5d076]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#f5d076]" />
           </motion.button>
 
-          <p className="font-padauk text-[11px] text-[#f5d076]/85">
+          <p className="font-padauk text-[11px] text-[#f5d076]/95 [text-shadow:0_1px_10px_rgba(14,2,5,0.95)]">
             {offerCount === 0
               ? texts.act1HintInitial
               : offerCount >= REQUIRED_OFFERINGS
