@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { Heart, RotateCcw, Sparkles, Pause, Play, Download } from 'lucide-react';
+import { Heart, Sparkles, Pause, Play, Download, Images } from 'lucide-react';
 import type { StoryTexts } from '../../types/story';
 import { audioEngine } from '../../utils/audioEngine';
 import { downloadKeepsakeCard } from '../../utils/keepsakeCard';
@@ -10,10 +10,10 @@ import { AnimeHeading } from '../AnimeHeading';
 
 interface Act5RoyalCardProps {
   texts: StoryTexts;
-  onReplay: () => void;
+  onOpenGallery: () => void;
 }
 
-export const Act5RoyalCard: React.FC<Act5RoyalCardProps> = ({ texts, onReplay }) => {
+export const Act5RoyalCard: React.FC<Act5RoyalCardProps> = ({ texts, onOpenGallery }) => {
   const [hasVoice, setHasVoice] = useState(() => audioEngine.hasVoiceNote());
   const [voicePlaying, setVoicePlaying] = useState(false);
   const [savingCard, setSavingCard] = useState(false);
@@ -119,8 +119,17 @@ export const Act5RoyalCard: React.FC<Act5RoyalCardProps> = ({ texts, onReplay })
             </button>
           )}
 
-          {/* Keepsake Save Card + Replay Actions */}
+          {/* Open Memory Slideshow Gallery + Save Keepsake Card */}
           <div className="mt-2.5 flex w-full items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenGallery}
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#f5d076]/60 bg-gradient-to-r from-[#9f1239]/85 via-[#e11d48]/85 to-[#9f1239]/85 px-3.5 py-2 font-padauk text-[11.5px] font-bold text-[#fff8f0] shadow-[0_0_18px_rgba(225,29,72,0.38)] transition active:scale-95"
+            >
+              <Images className="h-3.5 w-3.5 text-[#fff3cf]" />
+              <span>{texts.act5GalleryButton}</span>
+            </button>
+
             <button
               type="button"
               disabled={savingCard}
@@ -132,20 +141,12 @@ export const Act5RoyalCard: React.FC<Act5RoyalCardProps> = ({ texts, onReplay })
                   setSavingCard(false);
                 }
               }}
-              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#f5d076]/60 bg-gradient-to-r from-[#9f1239]/85 via-[#e11d48]/85 to-[#9f1239]/85 px-3.5 py-2 font-padauk text-[11.5px] font-bold text-[#fff8f0] shadow-[0_0_18px_rgba(225,29,72,0.38)] transition active:scale-95 disabled:opacity-60"
+              title={texts.act5SaveCardButton}
+              aria-label={texts.act5SaveCardButton}
+              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#f5d076]/40 bg-[#140307]/75 px-3 py-2 font-padauk text-[11.5px] text-[#f5d076] transition hover:border-[#f5d076]/75 active:scale-95 disabled:opacity-60"
             >
-              <Download className="h-3.5 w-3.5 text-[#fff3cf]" />
-              <span>{savingCard ? '...' : texts.act5SaveCardButton}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onReplay}
-              className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#f5d076]/35 bg-[#140307]/75 px-3.5 py-2 font-padauk text-[11.5px] text-[#f5d076] transition hover:border-[#f5d076]/70 active:scale-95"
-              aria-label="Replay story from the beginning"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>{texts.act5ReplayButton}</span>
+              <Download className="h-3.5 w-3.5" />
+              <span>{savingCard ? '...' : 'သိမ်းမယ်'}</span>
             </button>
           </div>
         </div>

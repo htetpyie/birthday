@@ -13,6 +13,7 @@ import { Act3Cake } from './components/acts/Act3Cake';
 import { Act4Present } from './components/acts/Act4Present';
 import { Act4Lanterns } from './components/acts/Act4Lanterns';
 import { Act5RoyalCard } from './components/acts/Act5RoyalCard';
+import { Act6Gallery } from './components/acts/Act6Gallery';
 
 // Lock Screen Cover (unique illustration — never repeated in the 6 Acts)
 const LOCK_COVER = {
@@ -83,6 +84,15 @@ const ACT_MEDIA: Array<{
     objectPosition: '50% 8%',
     gradient:
       'radial-gradient(circle at 50% 25%, rgba(245,208,118,0.32), rgba(159,18,57,0.28) 50%, #140307 100%)',
+  },
+  {
+    sources: ['/images/royal.jpg'],
+    videoSrc: '',
+    alt: 'Memory Photo Gallery',
+    mood: 'royal',
+    objectPosition: '50% 20%',
+    gradient:
+      'radial-gradient(circle at 50% 50%, rgba(159,18,57,0.22), #140307 100%)',
   },
 ];
 
@@ -178,9 +188,9 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    // Protect Act 4 (Mystery Present real-life gift moment) from Auto-Play skipping
-    if (!unlocked || !autoPlay || currentAct === 3) {
-      if (!autoPlay || currentAct === 3) setActProgress(1);
+    // Protect Act 4 (real-life gift moment) & Act 7 (auto-playing photo gallery) from outer Auto-Play timer
+    if (!unlocked || !autoPlay || currentAct === 3 || currentAct === 6) {
+      if (!autoPlay || currentAct === 3 || currentAct === 6) setActProgress(1);
       return;
     }
 
@@ -430,6 +440,12 @@ export function App() {
               )}
               {currentAct === 5 && (
                 <Act5RoyalCard
+                  texts={texts}
+                  onOpenGallery={() => goToAct(6)}
+                />
+              )}
+              {currentAct === 6 && (
+                <Act6Gallery
                   texts={texts}
                   onReplay={() => {
                     setAutoPlay(false);
